@@ -45,6 +45,7 @@ function phCut() {
   for (const e of st.extras) { exFit(e, sh); const mask = exMask(e, sh.W, sh.H, gw, gh); if (mask.includes(1)) things.push(e.kind === 'key' ? { mask, mode: 'key' } : { mask, mode: 'around', clean: e.show > 0.25 }); }
   const onGrid = m => { const o = new Uint8Array(gw * gh); let c = 0; for (let y = 0; y < gh; y++) { const Y = Math.floor(((y + 0.5) * sh.H / gh - a.y) / a.h * mh); for (let x = 0; x < gw; x++) { const X = Math.floor(((x + 0.5) * sh.W / gw - a.x) / a.w * mw); if (X >= 0 && Y >= 0 && X < mw && Y < mh && m[Y * mw + X]) { o[y * gw + x] = 1; c++; } } } return { mask: o, n: c }; };
   if (photo) for (const t of pic.things) { if (t.mode === 'off') continue; const g = onGrid(t.mask); if (!g.n) continue;
+    if (t.kind === 'piece') { const ring = t.ring.map(q => [a.x + q[0] * a.w, a.y + q[1] * a.h]), clear = ring.every(q => q[0] > 0.12 && q[1] > 0.12 && q[0] < sh.W - 0.12 && q[1] < sh.H - 0.12 && inPoly(q, sh.poly)); things.push(clear ? { mask: ringMask(ring, sh.W, sh.H, gw, gh), mode: 'key', ring } : { mask: g.mask, mode: 'key' }); continue; }
     if (t.mode === 'one' && t.parts && g.n > avg * 3) { for (const m of t.parts) { const e = onGrid(m); if (e.n) things.push({ mask: e.mask, mode: 'whole' }); } }
     else things.push({ mask: g.mask, mode: t.mode === 'around' ? 'around' : t.parts || g.n < avg * 0.7 ? 'whole' : 'exact' }); }
   let locals = null; if (localsOn()) { // keep off faces and off anything placed by hand
@@ -93,7 +94,7 @@ async function phLook(p) {
       found.forEach((f, i) => { if (found.length > 1) f.name = 'Face ' + (i + 1); });
       const t = await s.h.segmentation(c); if (t) { const d = await t.data(), [H, W, C] = t.shape.slice(-3), yes = blank(), no = blank(); let n = 0; for (let y = 0; y < gh; y++) for (let x = 0; x < gw; x++) { const v = d[(Math.floor((y + 0.5) * H / gh) * W + Math.floor((x + 0.5) * W / gw)) * C + C - 1], i = y * gw + x; if (v > 235) { yes[i] = 1; n++; } else if (v < 12) no[i] = 1; } if (n > gw * gh * 0.03 && n < gw * gh * 0.93) found.unshift({ id: rid(), kind: 'person', name: found.length > 1 ? 'People' : 'Person', mode: 'around', ver: 0, mask: PhotoCut.snap(phRead(p), yes, no) }); if (s.h.tf && s.h.tf.dispose) s.h.tf.dispose(t); }
     }
-    s.done(); if (p.rot === rot && photos.includes(p)) { p.things = [...found, ...p.things.filter(t => t.kind === 'swipe')]; p.looked = found.length ? 'found' : 'none'; }
+    s.done(); if (p.rot === rot && photos.includes(p)) { p.things = [...found, ...p.things.filter(t => t.kind === 'swipe' || t.kind === 'piece')]; p.looked = found.length ? 'found' : 'none'; }
   } catch (e) { p.looked = 'failed'; if (seer) seer.done(); }
   p.looking = false; phSave(p); phUI(); phThings(); if (p === pic) draw();
 }
@@ -113,7 +114,7 @@ function phOverlay() { // while swiping, everything but the thing goes dim
 }
 function phUI() {
   const on = photoOn(), src = phSrc(); $('mat').classList.toggle('crop', on || !!exMove); $('mat').classList.toggle('paint', !!phPaint); if (on) $('mat').tabIndex = 0; else $('mat').removeAttribute('tabindex');
-  document.body.classList.toggle('painting', !!phPaint); $('photocard').classList.toggle('empty', !photos.length); $('phtools').hidden = !src || !!phPaint; $('phpaint').hidden = !phPaint; $('phcrop').hidden = !on; $('phcut').hidden = !src; $('linebox').hidden = !on; $('nophoto').hidden = !photos.length; $('nophoto').setAttribute('aria-pressed', !src);
+  document.body.classList.toggle('painting', !!phPaint); $('photocard').classList.toggle('empty', !photos.length); $('lopiece').hidden = !src || !!phPaint; $('loadd').hidden = src; $('loplain').textContent = src ? 'Part of the photo' : 'Just the cut'; $('phtools').hidden = !src || !!phPaint; $('phpaint').hidden = !phPaint; $('phcrop').hidden = !on; $('phcut').hidden = !src; $('linebox').hidden = !on; $('nophoto').hidden = !photos.length; $('nophoto').setAttribute('aria-pressed', !src);
   $('phnote').textContent = !photos.length ? 'Optional. The cuts follow what\'s in it and never cross a face. Photos stay on this device.' : phPaint ? '' : on ? 'Drag the photo on the mat to move it. Pinch to zoom.' : src ? 'Tap another photo to switch.' : 'Tap a photo to use it.'; $('phnote').hidden = !!phPaint;
   photos.forEach((p, i) => { const b = $('tray').children[i]; if (b) b.firstChild.setAttribute('aria-pressed', src && p === pic); });
   for (const b of $('shapes').children) if (b.dataset.v === 'photo') b.hidden = !pic && st.shape !== 'photo';
@@ -132,7 +133,8 @@ function phThings() {
   $('things').replaceChildren(...(pic ? pic.things : []).map(t => {
     const li = document.createElement('li'), c = document.createElement('canvas'), body = document.createElement('div'), nm = document.createElement('b'), ch = document.createElement('div'); c.width = c.height = 96; ch.className = 'chips'; nm.textContent = t.name;
     const [w, h] = phGrid(pic); let x0 = w, x1 = 0, y0 = h, y1 = 0; for (let i = 0; i < t.mask.length; i++) if (t.mask[i]) { const x = i % w, y = (i - x) / w; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } const s = Math.max(x1 - x0, y1 - y0, 4) * 1.15, q = pic.small.width / w; c.getContext('2d').drawImage(pic.small, ((x0 + x1 - s) / 2) * q, ((y0 + y1 - s) / 2) * q, s * q, s * q, 0, 0, 96, 96);
-    for (const [v, n] of [['one', t.kind === 'face' ? 'Keep whole' : 'One piece'], ['around', 'Cut around it'], ['off', 'Ignore']]) { const b = mkBtn('chip', n, () => { t.mode = v; phThings(); draw(); }); b.setAttribute('aria-pressed', t.mode === v); ch.append(b); }
+    if (t.kind === 'piece') ch.append(mkBtn('chip', 'Circle it again', () => phStart(t)), mkBtn('chip', 'Remove', () => { pic.things = pic.things.filter(x => x !== t); phThings(); draw(); }));
+    else for (const [v, n] of [['one', t.kind === 'face' ? 'Keep whole' : 'One piece'], ['around', 'Cut around it'], ['off', 'Ignore']]) { const b = mkBtn('chip', n, () => { t.mode = v; phThings(); draw(); }); b.setAttribute('aria-pressed', t.mode === v); ch.append(b); }
     if (t.kind === 'swipe') ch.append(mkBtn('chip', 'Fix the edge', () => phStart(t)), mkBtn('chip', 'Remove', () => { pic.things = pic.things.filter(x => x !== t); phThings(); draw(); }));
     body.append(nm, ch); li.append(c, body); return li;
   }));
@@ -145,21 +147,29 @@ function phTray() {
 }
 
 // ---------- swiping over a thing ----------
-function phStart(t) { if (!photoOn()) { st.colors = 1; draw(true); } st.apart = false; phPaint = { thing: t || null, isNew: !t, sign: 1, yes: t ? (t.yes || t.mask.slice()) : null, no: t && t.no || null, line: null, back: t ? { mask: t.mask, yes: t.yes, no: t.no } : null }; draw(true); phBrush(); scrollBy(0, $('phpaint').getBoundingClientRect().top - (innerWidth < 880 ? $('mat').getBoundingClientRect().height : 0) - 14); }
-function phBrush() { $('ph-add').setAttribute('aria-pressed', phPaint.sign > 0); $('ph-cut').setAttribute('aria-pressed', phPaint.sign < 0); $('ph-cut').disabled = !phPaint.thing; $('ph-done').textContent = phPaint.thing ? 'Done' : 'Cancel'; $('ph-say').textContent = !phPaint.thing ? 'Swipe your finger over the thing on the mat, roughly end to end. The page finds its edge.' : phPaint.sign > 0 ? 'Missed a part? Swipe over it. Took too much? Tap Not this, then swipe over the extra.' : 'Swipe over anything that shouldn\'t be part of it.'; }
+function phStart(t, piece) { if (!photoOn()) { st.colors = 1; draw(true); } st.apart = false; phPaint = { piece: !!piece || !!t && t.kind === 'piece', tight: !!t && !!t.tight, loop: t && t.loop || null, thing: t || null, isNew: !t, sign: 1, yes: t ? (t.yes || t.mask.slice()) : null, no: t && t.no || null, line: null, back: t ? { mask: t.mask, yes: t.yes, no: t.no } : null }; draw(true); phBrush(); scrollBy(0, $('phpaint').getBoundingClientRect().top - (innerWidth < 880 ? $('mat').getBoundingClientRect().height : 0) - 14); }
+function phBrush() { if (phPaint.piece) { const P = phPaint; $('ph-add').textContent = 'Find its edge'; $('ph-cut').textContent = 'Use my line'; $('ph-add').setAttribute('aria-pressed', !P.tight); $('ph-cut').setAttribute('aria-pressed', P.tight); $('ph-cut').disabled = false; $('ph-done').textContent = P.thing ? 'Done' : 'Cancel'; $('ph-say').textContent = P.oops || (!P.thing ? 'Circle one thing on the photo with your finger, like a gondola, a house or a tree.' : 'The bright part is the piece. Circle it again if it\'s off, or tap Use my line.'); return; } $('ph-add').textContent = 'Part of it'; $('ph-cut').textContent = 'Not this';
+  $('ph-add').setAttribute('aria-pressed', phPaint.sign > 0); $('ph-cut').setAttribute('aria-pressed', phPaint.sign < 0); $('ph-cut').disabled = !phPaint.thing; $('ph-done').textContent = phPaint.thing ? 'Done' : 'Cancel'; $('ph-say').textContent = !phPaint.thing ? 'Swipe your finger over the thing on the mat, roughly end to end. The page finds its edge.' : phPaint.sign > 0 ? 'Missed a part? Swipe over it. Took too much? Tap Not this, then swipe over the extra.' : 'Swipe over anything that shouldn\'t be part of it.'; }
+function phLift() { // the circled part becomes a piece
+  const P = phPaint, l = P.loop, box = l && Math.max(...l.map(q => q[0])) - Math.min(...l.map(q => q[0])), a = l && Math.abs(l.reduce((t, q, i) => { const r = l[(i + 1) % l.length]; return t + q[0] * r[1] - r[0] * q[1]; }, 0)) / 2; P.oops = ''; if (!l) return phBrush();
+  const at = place(pic, res.W, res.H), got = l.length > 5 && a > 0.0002 && a > box * box * 0.12 ? liftThing(pic, l, P.tight, 0.13 / at.w) : null; if (!got) { P.oops = 'Draw a loop all the way around it.'; return phBrush(); }
+  if (!P.thing) { P.thing = { id: rid(), kind: 'piece', name: 'Photo piece ' + (pic.things.filter(t => t.kind === 'piece').length + 1), mode: 'one', ver: 0, mask: got.mask }; pic.things.push(P.thing); }
+  if (!P.tight && !got.snapped) P.oops = 'Couldn\'t find a clear edge, so this is your line.'; Object.assign(P.thing, { mask: got.mask, ring: got.ring, loop: l, tight: P.tight }); P.thing.ver++; phOverlay(); phBrush();
+}
 function phStroke(line) {
+  if (phPaint.piece) { phPaint.loop = line; return phLift(); }
   const [w, h] = phGrid(pic), n = w * h, P = phPaint, r = Math.max(3, Math.round(PG * 0.018 / Math.sqrt(pic.z))); P.yes = P.yes || new Uint8Array(n); P.no = P.no || new Uint8Array(n); const [to, un] = P.sign > 0 ? [P.yes, P.no] : [P.no, P.yes];
   for (let i = 0; i < line.length; i++) { const a = line[Math.max(0, i - 1)], b = line[i], m = Math.max(1, Math.ceil(Math.hypot((b[0] - a[0]) * w, (b[1] - a[1]) * h) / 2)); for (let t = 0; t <= m; t++) { const X = Math.round((a[0] + (b[0] - a[0]) * t / m) * w), Y = Math.round((a[1] + (b[1] - a[1]) * t / m) * h); for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) if (x * x + y * y <= r * r && X + x >= 0 && Y + y >= 0 && X + x < w && Y + y < h) { const q = (Y + y) * w + X + x; to[q] = 1; un[q] = 0; } } }
   if (!P.yes.includes(1)) return; const mask = PhotoCut.snap(phRead(pic), P.yes, P.no);
   if (!P.thing) { P.thing = { id: rid(), kind: 'swipe', name: 'Thing ' + (pic.things.filter(t => t.kind === 'swipe').length + 1), mode: 'around', ver: 0, mask }; pic.things.push(P.thing); }
   Object.assign(P.thing, { mask, yes: P.yes, no: P.no }); P.thing.ver++; phOverlay(); phBrush();
 }
-function phFinish() { const t = phPaint.thing; if (t && phPaint.isNew) { const [w, h] = phGrid(pic); let c = 0; for (const v of t.mask) c += v; if (c < w * h / phCount() * 1.6 * (1 / pic.z ** 2)) t.mode = 'one'; } phPaint = null; phThings(); draw(true); }
+function phFinish() { const t = phPaint.thing; if (t && phPaint.isNew && !phPaint.piece) { const [w, h] = phGrid(pic); let c = 0; for (const v of t.mask) c += v; if (c < w * h / phCount() * 1.6 * (1 / pic.z ** 2)) t.mode = 'one'; } phPaint = null; phThings(); draw(true); }
 
 // ---------- remembered in this browser ----------
 let phBase = null; const phOpen = () => phBase || (phBase = new Promise((r, j) => { const q = indexedDB.open('scrap-puzzle-photos', 1); q.onupgradeneeded = () => q.result.createObjectStore('photos', { keyPath: 'id' }); q.onsuccess = () => r(q.result); q.onerror = () => j(q.error); }));
 async function phDB(op, v) { try { const d = await phOpen(); return await new Promise((r, j) => { const q = d.transaction('photos', op === 'getAll' ? 'readonly' : 'readwrite').objectStore('photos')[op](...(op === 'getAll' ? [] : [v])); q.onsuccess = () => r(q.result); q.onerror = () => j(q.error); }); } catch (e) { return null; } }
-const phWait = new Map(); function phSave(p) { clearTimeout(phWait.get(p.id)); phWait.set(p.id, setTimeout(() => { if (photos.includes(p)) phDB('put', { id: p.id, at: p.at, type: p.type, data: p.data, rot: p.rot, z: p.z, cx: p.cx, cy: p.cy, cut: { ...p.cut }, looked: p.looked, things: p.things.map(({ id, kind, name, mode, ver, mask, parts, yes, no }) => ({ id, kind, name, mode, ver, mask, parts, yes, no })) }); }, 500)); }
+const phWait = new Map(); function phSave(p) { clearTimeout(phWait.get(p.id)); phWait.set(p.id, setTimeout(() => { if (photos.includes(p)) phDB('put', { id: p.id, at: p.at, type: p.type, data: p.data, rot: p.rot, z: p.z, cx: p.cx, cy: p.cy, cut: { ...p.cut }, looked: p.looked, things: p.things.map(({ id, kind, name, mode, ver, mask, parts, yes, no, ring, loop, tight }) => ({ id, kind, name, mode, ver, mask, parts, yes, no, ring, loop, tight })) }); }, 500)); }
 async function phMake(data, type, old) {
   const img = new Image(), src = URL.createObjectURL(new Blob([data], { type })), ok = await new Promise(r => { img.onload = () => r(img.naturalWidth > 0); img.onerror = () => r(false); img.src = src; }); if (!ok) { URL.revokeObjectURL(src); return null; }
   const p = { id: rid(), at: Date.now(), rot: 0, z: 1, cx: 0.5, cy: 0.5, things: [], looked: '', cut: { seed: 1, mix: 0.5, ...feelCut() }, ...old, img, src, data, type }; const [w, h] = phGrid(p); p.things = p.things.filter(t => t.mask && t.mask.length === w * h); if (p.cut.mix == null) p.cut.mix = 0.5; phRender(p); return p;
@@ -175,16 +185,16 @@ function phInit() {
   $('printpic').onchange = async e => {
     const files = [...(e.target.files || [])]; e.target.value = ''; const fresh = [], hadNone = !photos.length; let bad = 0, over = 0;
     for (const f of files) { if (photos.length >= 12) { over++; continue; } const p = await f.arrayBuffer().then(d => phMake(d, f.type)).catch(() => null); if (!p) { bad++; continue; } p.at += fresh.length; photos.push(p); fresh.push(p); }
-    if (fresh.length) { if (hadNone && ['rect', 'tall', 'square'].includes(st.shape) && !st.ratio) st.shape = 'photo'; phUse(fresh[0]); fresh.forEach(phSave); }
+    if (fresh.length) { if (hadNone && localsOn()) { st.locals.marker = false; loRows(); } if (hadNone && ['rect', 'tall', 'square'].includes(st.shape) && !st.ratio) st.shape = 'photo'; phUse(fresh[0]); fresh.forEach(phSave); }
     if (bad || over) { $('phnote').textContent = bad ? `${bad === 1 ? 'One picture' : bad + ' pictures'} didn't open. Try a JPEG or PNG.` : 'Twelve photos is the limit. Remove one to add another.'; }
     for (const p of fresh) if (photos.includes(p)) await phLook(p);
   };
   $('phzoom').oninput = e => { pic.z = +e.target.value; phMove(); };
   $('nophoto').onclick = () => { st.src = 'art'; if (st.shape === 'photo') st.shape = 'rect'; draw(); };
   $('phmatch').onclick = () => { st.shape = 'photo'; st.ratio = 0; phAspect(); pic.z = 1; draw(); };
-  $('phturn').onclick = () => { const p = pic, [w, h] = phGrid(p); for (const t of p.things) { t.mask = turnMask(t.mask, w, h); t.ver++; for (const k of ['yes', 'no']) if (t[k]) t[k] = turnMask(t[k], w, h); if (t.parts) t.parts = t.parts.map(m => turnMask(m, w, h)); } p.rot = (p.rot + 1) % 4; [p.cx, p.cy] = [1 - p.cy, p.cx]; phRender(p); if (st.shape === 'photo') phAspect(); phTray(); phThings(); draw(); if (!p.things.some(t => t.kind === 'face')) phLook(p); };
+  $('phturn').onclick = () => { const p = pic, [w, h] = phGrid(p); for (const t of p.things) { t.mask = turnMask(t.mask, w, h); t.ver++; for (const k of ['ring', 'loop']) if (t[k]) t[k] = t[k].map(q => [1 - q[1], q[0]]); for (const k of ['yes', 'no']) if (t[k]) t[k] = turnMask(t[k], w, h); if (t.parts) t.parts = t.parts.map(m => turnMask(m, w, h)); } p.rot = (p.rot + 1) % 4; [p.cx, p.cy] = [1 - p.cy, p.cx]; phRender(p); if (st.shape === 'photo') phAspect(); phTray(); phThings(); draw(); if (!p.things.some(t => t.kind === 'face')) phLook(p); };
   $('phreset').onclick = () => { Object.assign(pic, { z: 1, cx: 0.5, cy: 0.5 }); phMove(); };
-  $('phswipe').onclick = () => phStart(null); $('ph-add').onclick = () => { phPaint.sign = 1; phBrush(); }; $('ph-cut').onclick = () => { phPaint.sign = -1; phBrush(); }; $('ph-done').onclick = phFinish;
+  $('phswipe').onclick = () => phStart(null); $('phpiece').onclick = $('lopiece').onclick = () => phStart(null, true); $('ph-add').onclick = () => { if (phPaint.piece) { phPaint.tight = false; return phLift(); } phPaint.sign = 1; phBrush(); }; $('ph-cut').onclick = () => { if (phPaint.piece) { phPaint.tight = true; return phLift(); } phPaint.sign = -1; phBrush(); }; $('ph-done').onclick = phFinish;
   // one finger drags or swipes, two fingers pinch, arrow keys nudge
   const mat = $('mat'), pts = new Map();
   const perPx = () => { const g = mat.querySelector('svg'), m = g && g.getScreenCTM(), u = Math.max(res.W, res.H) / 9; return m ? { s: u / m.a, m, u } : null; };

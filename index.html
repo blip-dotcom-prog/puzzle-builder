@@ -163,6 +163,10 @@ summary{cursor:pointer;font:400 21px/1.2 var(--display);padding:8px 0}details>.s
 <section class="card" id="localcard">
   <h2>Locals only</h2>
   <p class="hint">Pick what belongs to this place or this person. Each one becomes its own piece, and the rest of the puzzle flows around them.</p>
+  <h3>From your photo</h3>
+  <p class="hint">Circle something in your photo and it becomes a piece with that shape.</p>
+  <div class="row"><button class="btn go" id="lopiece" type="button" hidden>Circle something</button><label class="btn filebtn" id="loadd" for="printpic">Add a photo</label></div>
+  <h3>Ready-made shapes</h3>
   <div id="lopacks"></div>
   <div class="lobox" id="lomine"></div>
   <div class="row"><label class="btn filebtn">Upload your own<input type="file" id="lopic" accept="image/*" multiple></label><button class="btn" id="loclear" type="button">Clear all</button></div>
@@ -196,7 +200,7 @@ summary{cursor:pointer;font:400 21px/1.2 var(--display);padding:8px 0}details>.s
     <h3>What matters in it</h3>
     <p class="hint" id="phlook" role="status"></p>
     <ul id="things"></ul>
-    <div class="row"><button class="btn" id="phswipe" type="button">Swipe over something</button></div>
+    <div class="row"><button class="btn" id="phpiece" type="button">Make it a piece</button><button class="btn" id="phswipe" type="button">Swipe over something</button></div>
     <div id="phcrop" class="stack">
       <h3>Crop</h3>
       <div class="field"><label for="phzoom"><span>Zoom</span><output id="phzoom-out"></output></label><input type="range" id="phzoom" min="1" max="5" step="0.01"></div>
@@ -382,15 +386,16 @@ summary{cursor:pointer;font:400 21px/1.2 var(--display);padding:8px 0}details>.s
 </div>
 </div>
 
-<script src="clip.js?v=20261228e"></script>
-<script src="feel.js?v=20261228e"></script>
-<script src="engine.js?v=20261228e"></script>
-<script src="photo.js?v=20261228e"></script>
-<script src="extras.js?v=20261228e"></script>
-<script src="locals.js?v=20261228e"></script>
-<script src="paper.js?v=20261228e"></script>
-<script src="prompts.js?v=20261228e"></script>
-<script src="photo-ui.js?v=20261228e"></script>
+<script src="clip.js?v=20261228f"></script>
+<script src="feel.js?v=20261228f"></script>
+<script src="engine.js?v=20261228f"></script>
+<script src="photo.js?v=20261228f"></script>
+<script src="extras.js?v=20261228f"></script>
+<script src="locals.js?v=20261228f"></script>
+<script src="paper.js?v=20261228f"></script>
+<script src="prompts.js?v=20261228f"></script>
+<script src="lift.js?v=20261228f"></script>
+<script src="photo-ui.js?v=20261228f"></script>
 <script>
 const E = PuzzleEngine, F = FeelLanguage, KEY = 'scrap-puzzle-v1', $ = id => document.getElementById(id);
 const DEF = { subject: 'tree', style: 'picasso', n: 14, W: 9, seed: 7, scrapW: 3.5, kerf: 0.15, why: false, apart: false, frame: false, kept: [], ownWoods: [], locals: null, extras: [], ratio: 0, medium: 'paper', paper: '', v: 2, ink: 'jam', colors: 1, balance: 0.38, prof: false, shape: 'rect', hidden: '', show: 0.5, vol: 0.4, fit: 'scale', trad: '', root: null, mode: 'feel', from: { type: 'word', key: 'courage' }, base: F.WORDS.courage.d, push: {}, mine: [],
