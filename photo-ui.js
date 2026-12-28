@@ -52,7 +52,7 @@ function phCut() {
     const keep = things.filter(t => t.mode === 'whole' || t.mode === 'exact' || t.mode === 'key').map(t => t.mask), faces = photo ? pic.things.filter(t => t.kind === 'face' && t.mode !== 'off').map(t => onGrid(t.mask).mask) : [];
     { const near = PhotoCut.blur(Float32Array.from({ length: gw * gh }, (_, i) => faces.some(m => m[i]) || keep.some(m => m[i]) ? 1 : 0), gw, gh, gw / 70); keep.length = 0; keep.push(Uint8Array.from(near, v => v > 0.04 ? 1 : 0)); }
     const avoid = p => { const i = Math.floor(p[1] / sh.H * gh) * gw + Math.floor(p[0] / sh.W * gw); return keep.some(m => m[i]); };
-    locals = scatter(localSet(), sh, N, { share: st.locals.share, size: st.locals.size, seed: (photo ? pic.cut.seed : st.seed) + 5, avoid, taken: st.extras.flatMap(e => exRings(e, sh.W, sh.H)) }); for (const l of locals) things.push({ mask: ringMask(l.ring, sh.W, sh.H, gw, gh), mode: 'key', ring: l.ring });
+    locals = scatter(localSet(), sh, N, { share: st.locals.share, size: st.locals.size, pins: st.locals.pins, seed: (photo ? pic.cut.seed : st.seed) + 5, avoid, taken: st.extras.flatMap(e => exRings(e, sh.W, sh.H)) }); for (const l of locals) things.push({ mask: ringMask(l.ring, sh.W, sh.H, gw, gh), mode: 'key', ring: l.ring });
   }
   const c = photo ? pic.cut : { seed: st.seed + 1, ...feelCut() };
   things.sort((x, y) => (x.mode === 'whole') - (y.mode === 'whole'));
@@ -116,6 +116,7 @@ function phUI() {
   const on = photoOn(), src = phSrc(); $('mat').classList.toggle('crop', on || !!exMove); $('mat').classList.toggle('paint', !!phPaint); if (on) $('mat').tabIndex = 0; else $('mat').removeAttribute('tabindex');
   document.body.classList.toggle('painting', !!phPaint); $('photocard').classList.toggle('empty', !photos.length); $('lopiece').hidden = !src || !!phPaint; $('loadd').hidden = src; $('loplain').textContent = src ? 'Part of the photo' : 'Just the cut'; $('phtools').hidden = !src || !!phPaint; $('phpaint').hidden = !phPaint; $('phcrop').hidden = !on; $('phcut').hidden = !src; $('linebox').hidden = !on; $('nophoto').hidden = !photos.length; $('nophoto').setAttribute('aria-pressed', !src);
   $('phnote').textContent = !photos.length ? 'Optional. The cuts follow what\'s in it and never cross a face. Photos stay on this device.' : phPaint ? '' : on ? 'Drag the photo on the mat to move it. Pinch to zoom.' : src ? 'Tap another photo to switch.' : 'Tap a photo to use it.'; $('phnote').hidden = !!phPaint;
+  { const c = src && SERIES.find(q => q.id === pic.id); $('phcredit').hidden = !c; if (c) $('phcredit').replaceChildren(...creditLine(c)); }
   photos.forEach((p, i) => { const b = $('tray').children[i]; if (b) b.firstChild.setAttribute('aria-pressed', src && p === pic); });
   for (const b of $('shapes').children) if (b.dataset.v === 'photo') b.hidden = !pic && st.shape !== 'photo';
   if (!pic) return; const c = pic.cut;

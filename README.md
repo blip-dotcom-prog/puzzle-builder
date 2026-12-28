@@ -10,6 +10,8 @@ Design wooden puzzles for a laser cutter.
 
 **Locals only** starts with whole pieces shaped like things from a place or a person, like a chairlift, an elk or your own uploads, drawn in marker or cut right out of your photo. You can also circle something in your photo to make it a piece. The rest of the puzzle flows around them. It also writes art prompts from your photo for any image generator, and turns the art you upload into pieces.
 
+**Ready-made** has the Telluride series: Wilson Peak, Telluride, Mountain Village and Bridal Veil Falls, from real photos.
+
 **Tonal** makes a puzzle from flat colors with no image, with a cut file for each color to paint or stain.
 
 Test the fit on an offcut first. Lasers and woods differ.

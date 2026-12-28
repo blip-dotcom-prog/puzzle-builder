@@ -1,5 +1,11 @@
 # Third-party notices
 
+## Photos (`presets/`)
+
+- Wilson Peak: Scott Ellis, [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/), https://commons.wikimedia.org/wiki/File:Wilson_Peak_near_Telluride.jpg. Resized, with puzzle cuts drawn over the small preview. The preview is under the same license.
+- Bridal Veil Falls: Terry Foote, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/), https://commons.wikimedia.org/wiki/File:Bridal_Veil_Falls_Telluride_CO2.jpg. Resized, with puzzle cuts drawn over the small preview. The preview is under the same license.
+- Telluride and Mountain Village: Carol M. Highsmith, Library of Congress, public domain, https://www.loc.gov/resource/highsm.35774 and https://www.loc.gov/item/2017686268
+
 ## Human and Human models (`see/`)
 
 ```
