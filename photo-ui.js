@@ -113,7 +113,7 @@ function phOverlay() { // while swiping, everything but the thing goes dim
 }
 function phUI() {
   const on = photoOn(), src = phSrc(); $('mat').classList.toggle('crop', on || !!exMove); $('mat').classList.toggle('paint', !!phPaint); if (on) $('mat').tabIndex = 0; else $('mat').removeAttribute('tabindex');
-  document.body.classList.toggle('painting', !!phPaint); $('photocard').classList.toggle('empty', !photos.length); $('phtools').hidden = !src || !!phPaint; $('phpaint').hidden = !phPaint; $('phcrop').hidden = !on; $('phcut').hidden = !src; $('linebox').hidden = $('phinkbox').hidden = !on; $('nophoto').hidden = !photos.length; $('nophoto').setAttribute('aria-pressed', !src);
+  document.body.classList.toggle('painting', !!phPaint); $('photocard').classList.toggle('empty', !photos.length); $('phtools').hidden = !src || !!phPaint; $('phpaint').hidden = !phPaint; $('phcrop').hidden = !on; $('phcut').hidden = !src; $('linebox').hidden = !on; $('nophoto').hidden = !photos.length; $('nophoto').setAttribute('aria-pressed', !src);
   $('phnote').textContent = !photos.length ? 'Optional. The cuts follow what\'s in it and never cross a face. Photos stay on this device.' : phPaint ? '' : on ? 'Drag the photo on the mat to move it. Pinch to zoom.' : src ? 'Tap another photo to switch.' : 'Tap a photo to use it.'; $('phnote').hidden = !!phPaint;
   photos.forEach((p, i) => { const b = $('tray').children[i]; if (b) b.firstChild.setAttribute('aria-pressed', src && p === pic); });
   for (const b of $('shapes').children) if (b.dataset.v === 'photo') b.hidden = !pic && st.shape !== 'photo';

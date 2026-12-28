@@ -172,6 +172,17 @@ summary{cursor:pointer;font:400 21px/1.2 var(--display);padding:8px 0}details>.s
   <p class="hint" style="font-size:14px">Telluride set drawn for this page. Some other shapes adapted from <a href="https://game-icons.net" style="color:inherit">game-icons.net</a> (CC BY 3.0), Material Design Icons and Phosphor.</p>
   <p id="losay" role="status" style="margin:0;font-weight:500"></p>
 </section>
+<section class="card" id="promptcard">
+  <h2>Art prompts</h2>
+  <p class="hint">Have an image generator draw pieces for this puzzle, in the colors of your photo.</p>
+  <div class="field"><label for="prplace">The place</label><input class="num-in" type="text" id="prplace" maxlength="80" autocomplete="off" placeholder="Telluride in October"></div>
+  <div class="field"><label for="prthings">Things to include (optional)</label><input class="num-in" type="text" id="prthings" maxlength="300" autocomplete="off" placeholder="chairlift, elk, our old truck"></div>
+  <div class="chips" id="prkinds"></div>
+  <textarea id="prtext" aria-label="Your prompt" spellcheck="false"></textarea>
+  <div class="row"><button class="btn go" id="prcopy" type="button">Copy the prompt</button><label class="btn filebtn">Upload the art<input type="file" id="lopic2" accept="image/*" multiple></label></div>
+  <p id="prsay" role="status" style="margin:0;font-weight:500"></p>
+  <p class="hint" id="prhow"></p>
+</section>
 <section class="card" id="photocard">
   <h2>Add a photo</h2>
   <p class="hint" id="phnote"></p>
@@ -320,11 +331,22 @@ summary{cursor:pointer;font:400 21px/1.2 var(--display);padding:8px 0}details>.s
 #steps{margin:0;padding-left:22px;display:grid;gap:6px}
 #tonehint{margin:0;color:var(--warn);font-weight:500}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#sheet{max-width:100%;height:auto;border:2px solid var(--ink);justify-self:center;background:#fff}#prtext{width:100%;min-height:230px;border:2px solid var(--line);border-radius:10px;padding:11px;background:var(--paper);color:inherit;font:16px/1.4 var(--body);resize:vertical}.lo img{width:52px;height:44px;object-fit:contain;background:#fff;border-radius:6px}
 #saves{display:grid;gap:8px}#saves .btn{width:100%;text-align:center}#saves .go{font:400 25px/1.1 var(--display);padding:13px}
 #status{margin:0;font-weight:500;min-height:1.4em}
 </style>
 <div class="panel p3">
 <section class="card">
+  <div id="mediumbox" class="stack">
+    <h2>What are you printing on?</h2>
+    <div class="tabs" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button type="button" id="medium-paper">Paper, then glue</button><button type="button" id="medium-wood">Right on the wood</button></div>
+    <div id="paperbox" class="stack">
+      <h3>Sheet</h3>
+      <div class="chips" id="papers"></div>
+      <canvas id="sheet" aria-label="How the picture sits on the sheet"></canvas>
+      <p class="hint" id="papernote"></p>
+    </div>
+  </div>
   <h2>Save your files</h2>
   <div id="saves">
     <button class="btn go" id="save" type="button">Save cut file</button>
@@ -360,16 +382,18 @@ summary{cursor:pointer;font:400 21px/1.2 var(--display);padding:8px 0}details>.s
 </div>
 </div>
 
-<script src="clip.js?v=20261228d"></script>
-<script src="feel.js?v=20261228d"></script>
-<script src="engine.js?v=20261228d"></script>
-<script src="photo.js?v=20261228d"></script>
-<script src="extras.js?v=20261228d"></script>
-<script src="locals.js?v=20261228d"></script>
-<script src="photo-ui.js?v=20261228d"></script>
+<script src="clip.js?v=20261228e"></script>
+<script src="feel.js?v=20261228e"></script>
+<script src="engine.js?v=20261228e"></script>
+<script src="photo.js?v=20261228e"></script>
+<script src="extras.js?v=20261228e"></script>
+<script src="locals.js?v=20261228e"></script>
+<script src="paper.js?v=20261228e"></script>
+<script src="prompts.js?v=20261228e"></script>
+<script src="photo-ui.js?v=20261228e"></script>
 <script>
 const E = PuzzleEngine, F = FeelLanguage, KEY = 'scrap-puzzle-v1', $ = id => document.getElementById(id);
-const DEF = { subject: 'tree', style: 'picasso', n: 14, W: 9, seed: 7, scrapW: 3.5, kerf: 0.15, why: false, apart: false, frame: false, kept: [], ownWoods: [], locals: null, extras: [], ratio: 0, v: 2, ink: 'jam', colors: 1, balance: 0.38, prof: false, shape: 'rect', hidden: '', show: 0.5, vol: 0.4, fit: 'scale', trad: '', root: null, mode: 'feel', from: { type: 'word', key: 'courage' }, base: F.WORDS.courage.d, push: {}, mine: [],
+const DEF = { subject: 'tree', style: 'picasso', n: 14, W: 9, seed: 7, scrapW: 3.5, kerf: 0.15, why: false, apart: false, frame: false, kept: [], ownWoods: [], locals: null, extras: [], ratio: 0, medium: 'paper', paper: '', v: 2, ink: 'jam', colors: 1, balance: 0.38, prof: false, shape: 'rect', hidden: '', show: 0.5, vol: 0.4, fit: 'scale', trad: '', root: null, mode: 'feel', from: { type: 'word', key: 'courage' }, base: F.WORDS.courage.d, push: {}, mine: [],
   woods: [{ name: 'Maple', color: '#e8d3a9' }, { name: 'Cherry', color: '#b5693b' }, { name: 'Walnut', color: '#5c3d2a' }, { name: 'Oak', color: '#c9a66b' }, { name: 'Padauk', color: '#a6402a' }] };
 let st, res, dl = null;
 
@@ -397,7 +421,7 @@ const AWAY = k => k === 'mountain' || (E.SUBJECTS[k] || {}).series === 'tellurid
 function norm(s) {
   const num = (v, d, lo, hi) => { v = Number(v); return isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d; };
   const woods = (Array.isArray(s.woods) ? s.woods : []).filter(w => w && /^#[0-9a-fA-F]{6}$/.test(w.color)).slice(0, 12).map(w => { const o = { name: String(w.name || 'Wood').slice(0, 30), color: w.color }; if (w.w > 0 && w.len > 0 && isFinite(w.w) && isFinite(w.len)) { o.w = +w.w; o.len = +w.len; } return o; });
-  return { locals: cleanLocals(s.locals), ownWoods: Array.isArray(s.ownWoods) ? s.ownWoods.filter(w => w && /^#[0-9a-fA-F]{6}$/.test(w.color)).slice(0, 12).map(w => ({ name: String(w.name || 'Color').slice(0, 30), color: w.color })) : [], extras: cleanExtras(s.extras), ratio: cleanRatio(s.ratio), subject: !AWAY(s.subject) && E.SUBJECTS[s.subject] && s.subject !== 'test' && s.subject !== 'composed' ? s.subject : 'tree', style: E.STYLES[s.style] && s.style !== 'feel' ? s.style : 'picasso',
+  return { medium: s.medium === 'wood' ? 'wood' : 'paper', paper: PAPERS.some(p => p[0] === s.paper) ? s.paper : '', locals: cleanLocals(s.locals), ownWoods: Array.isArray(s.ownWoods) ? s.ownWoods.filter(w => w && /^#[0-9a-fA-F]{6}$/.test(w.color)).slice(0, 12).map(w => ({ name: String(w.name || 'Color').slice(0, 30), color: w.color })) : [], extras: cleanExtras(s.extras), ratio: cleanRatio(s.ratio), subject: !AWAY(s.subject) && E.SUBJECTS[s.subject] && s.subject !== 'test' && s.subject !== 'composed' ? s.subject : 'tree', style: E.STYLES[s.style] && s.style !== 'feel' ? s.style : 'picasso',
     n: Math.round(num(s.n, 14, 5, 300)), W: num(s.W, 9, 2, 48), seed: Math.round(num(s.seed, 7, 0, 1e6)), scrapW: num(s.scrapW, 3.5, 2, 3.5), kerf: num(s.kerf, 0.15, 0, 0.5),
     why: !!s.why, apart: !!s.apart, frame: !!s.frame, v: 2, ink: s.ink === 'bare' || E.INKS[s.ink] ? s.ink : 'jam', colors: s.v === 2 && [0, 1, 2, 3, 4].includes(+s.colors) ? +s.colors : 1, balance: num(s.balance, 0.38, 0.2, 0.8), prof: false,
     ...look(s), hidden: '', fit: ['scale', 'more', 'fixed'].includes(s.fit) ? s.fit : 'scale', vol: num(s.vol, 0.4, 0, 1),
@@ -423,7 +447,7 @@ function draw(now) {
   $('mat').classList.toggle('busy', !got);
   if (!got) { if (!res) res = E.generate(args()); if (!res.photo) $('stats').textContent = 'Cutting…'; phUI(); return; }
   res = got;
-  $('mat').innerHTML = E.renderPreview(res, { over: markerOn() ? `<g stroke-linecap="round" stroke-linejoin="round">${markerSVG(Math.max(res.W, res.H) / 9)}</g>` : '', why: st.why && !phPaint, apart: st.apart, frame: st.frame, ...(st.colors === 1 && st.ink === 'bare' ? { board: boardColor() } : photoOn() ? { image: pic.url, at: phAt(), lines: phPaint ? 'off' : phLines, wood: phWood ? boardColor() : '' } : st.colors === 1 && artSrc() && art ? { image: art.url, at: [0, 0, 1, 1], lines: phLines } : {}) });
+  $('mat').innerHTML = E.renderPreview(res, { over: markerOn() ? `<g stroke-linecap="round" stroke-linejoin="round">${markerSVG(Math.max(res.W, res.H) / 9)}</g>` : '', why: st.why && !phPaint, apart: st.apart, frame: st.frame, ...(st.colors === 1 && st.ink === 'bare' ? { board: boardColor() } : photoOn() ? { image: pic.url, at: phAt(), lines: phPaint ? 'off' : phLines, wood: phWood && !paperOn() ? boardColor() : '' } : st.colors === 1 && artSrc() && art ? { image: art.url, at: [0, 0, 1, 1], lines: phLines } : {}) });
   const board = st.colors === 1; phUI(); phOverlay(); exUI();
   const s = res.stats;
   const inch = v => (Math.ceil(v * 10) / 10).toFixed(1).replace('.0', '');
@@ -434,7 +458,7 @@ function draw(now) {
   if (s.loose) w.push(`${s.loose} small piece${s.loose > 1 ? 's have' : ' has'} no key because they are too small for one. A wider puzzle or fewer pieces fixes it.`);
   $('warn').hidden = !w.length; $('warn').textContent = w.join(' ');
   const feel = !ph && st.mode === 'feel', sty = ph ? { why: PHWHY, rule: fromName(st.from) + tradName(st.trad) + ', on your photo' } : feel ? E.feelStyle(dials()) : E.STYLES[st.style];
-  const tab = st.mode, own = tab === 'feel'; const town = own && st.locals.on; for (const [t, on] of [['feel', own && !town], ['local', town], ['pick', !own]]) $('tab-' + t).setAttribute('aria-pressed', on); $('localcard').hidden = !town; if (town) loSay(); for (const id of ['photocard', 'compose', 'compose2', 'pushcard', 'hidecard', 'keycard']) $(id).hidden = !own; $('keepit').hidden = ph; st.photo = pic ? pic.id : st.photo || '';
+  const tab = st.mode, own = tab === 'feel'; const town = own && st.locals.on; for (const [t, on] of [['feel', own && !town], ['local', town], ['pick', !own]]) $('tab-' + t).setAttribute('aria-pressed', on); $('localcard').hidden = $('promptcard').hidden = !town; if (town) { loSay(); prUI(); } for (const id of ['photocard', 'compose', 'compose2', 'pushcard', 'hidecard', 'keycard']) $(id).hidden = !own; $('keepit').hidden = ph; st.photo = pic ? pic.id : st.photo || '';
   lookUI(own); $('pickbox').hidden = tab !== 'pick';
   if (own) feelUI();
   $('mode').textContent = ph ? 'Photo and feeling together' : feel ? 'What the dials are doing' : sty.name + ' mode'; $('rule').textContent = ph ? sty.rule : feel ? fromName(st.from) + tradName(st.trad) + (Object.keys(st.push).length ? ', pushed' : '') : sty.rule;
@@ -457,7 +481,8 @@ function draw(now) {
   for (const b of $('inks').children) b.setAttribute('aria-pressed', b.dataset.v === st.ink); for (const b of $('counts').children) b.setAttribute('aria-pressed', +b.dataset.v === st.n);
   $('inknote').textContent = st.ink === 'bare' ? 'Just the wood and the cut lines.' : 'Printed on the board, then the puzzle is cut through it.';
   const printed = ph || st.ink !== 'bare';
-  $('cutnote').textContent = board ? `Use a board at least ${inch(res.W + 0.5)} × ${inch(res.H + 0.5)} in. ` + (printed ? 'Print first at 100% size, line up the cut with your laser\'s camera, then cut. The print runs an eighth of an inch past the edge.' : 'Line up the cut with your laser\'s camera, then cut.') : 'The cut file holds every color, grouped. The build plan below has a file for each one.';
+  $('cutnote').textContent = board ? `Use a board at least ${inch(res.W + 0.5)} × ${inch(res.H + 0.5)} in. ` + (paperOn() ? 'Print the PDF at 100% and check the one-inch line with a ruler. Glue it down flat and let it dry fully. Line up the cut\'s edge with the four corner marks in your laser\'s camera, then cut. Use plain paper only. Vinyl stickers give off toxic gas under a laser.' : printed ? 'Print first at 100% size, line up the cut with your laser\'s camera, then cut. The print runs an eighth of an inch past the edge.' : 'Line up the cut with your laser\'s camera, then cut.') : 'The cut file holds every color, grouped. The build plan below has a file for each one.';
+  paperUI();
   const flat = !board && hi - lo < 0.35;
   $('tonehint').hidden = !flat;
   $('tonehint').textContent = flat ? 'Your colors are close in tone, so the picture will read faintly. Add a darker or lighter one.' : '';
@@ -496,6 +521,7 @@ const STEP = ['', 'Style', 'Pieces', 'Cut', 'Tonal']; let step = 1;
 function goStep(n, move) {
   step = n; document.body.dataset.step = n; for (const b of document.querySelectorAll('#steps4 button')) { if (+b.dataset.go === n) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); }
   $('nextrow').hidden = n === 3; $('next').textContent = 'Next: ' + STEP[n === 4 ? 3 : n + 1 > 3 ? 3 : n + 1].toLowerCase();
+  if (n === 3 && res) paperUI();
   if (move && innerWidth < 880) scrollBy(0, $('side').getBoundingClientRect().top - $('mat').getBoundingClientRect().height - 6);
 }
 const PHWHY = ['The cuts run where colors change, so the edges you build along are the picture\'s own.', 'Long pieces follow the way the picture flows: water, fur, a ridge.', 'Slide between the photo and the feeling in Pieces to change which one leads.'];
@@ -519,10 +545,10 @@ function lookChips() {
   $('paints').append(...Object.entries(E.INKS).map(([k, v]) => { const b = chipOf(k, v.name, v.colors); b.onclick = () => { if (!Object.values(E.INKS).some(q => q.colors.includes(st.woods[0].color) && st.woods[0].name.startsWith('Color'))) st.ownWoods = st.woods.map(w => ({ ...w })); st.woods = [...new Set(v.colors)].map((color, i) => ({ name: 'Color ' + (i + 1), color })); woodRows(); draw(); }; return b; }));
   add('kerfs', E.KERFS.map((k, i) => [k, `${i + 1} hole${i ? 's' : ''}`]), v => { st.kerf = v; });
   // Length and height: type either one. The outline stretches to fit. Ready-mades with their own outline keep their proportions.
-  const sized = (id, other) => { $(id).onchange = () => { const v = Math.min(48, Math.max(2, parseFloat($(id).value) || 0)); if (!parseFloat($(id).value)) { $(id).value = Math.round((id === 'w-in' ? res.W : res.H) * 100) / 100; return; } let w = id === 'w-in' ? v : res.W, h = id === 'w-in' ? res.H : v, say = ''; const free = st.mode === 'feel' || E.SUBJECTS[st.subject].regions;
+  const sized = (id, other) => { $(id).onchange = () => { const v = Math.min(48, Math.max(2, parseFloat($(id).value) || 0)); if (!parseFloat($(id).value)) { $(id).value = Math.round((id === 'w-in' ? res.W : res.H) * 100) / 100; return; } const o = Math.min(48, Math.max(2, parseFloat($(other).value) || (id === 'w-in' ? res.H : res.W))); let w = id === 'w-in' ? v : o, h = id === 'w-in' ? o : v, say = ''; const free = st.mode === 'feel' || E.SUBJECTS[st.subject].regions;
     if (!free) { const r = res.W / res.H; if (id === 'w-in') h = w / r; else w = h * r; say = 'This ready-made keeps its own proportions.'; } else { const r = w / h, q = Math.min(4, Math.max(0.25, r)); if (q !== r) { if (id === 'w-in') h = w / q; else w = h * q; say = 'The long side can be up to four times the short side, so the other number moved.'; } st.ratio = Math.round(q * 1000) / 1000; }
     st.W = Math.round(Math.max(w, h) * 100) / 100; if (st.W > 48) st.W = 48; $(id).blur(); draw(); $('sizenote').textContent = say; }; };
-  sized('w-in'); sized('h-in');
+  sized('w-in', 'h-in'); sized('h-in', 'w-in');
 }
 
 // ---------- feelings ----------
@@ -665,24 +691,10 @@ function init() {
   $('frame').onclick = () => { st.frame = !st.frame; draw(); };
   $('saveframe').onclick = () => (settle(), saveSVG)(`${label()}-frame.svg`, E.frameSVG(res, { kerf: st.kerf / 25.4 }));
   $('addwood').onclick = () => addWood('#8a5a3c');
-  $('saveprint').onclick = async () => {
-    settle();
-    const B = 0.125, w = res.W + 2 * B, h = res.H + 2 * B, dpi = Math.floor(Math.min(300, Math.sqrt(15.5e6 / (w * h)))), cv = document.createElement('canvas'); cv.width = Math.round(w * dpi); cv.height = Math.round(h * dpi);
-    const g = cv.getContext('2d'); g.setTransform(dpi, 0, 0, dpi, B * dpi, B * dpi);
-    if (photoOn()) { const a = place(pic, res.W, res.H), q = Math.max(w / res.W, h / res.H), mx = res.W / 2, my = res.H / 2; g.imageSmoothingQuality = 'high'; g.fillStyle = '#fff'; g.fillRect(-B, -B, w, h); phDraw(g, pic, mx + (a.x - mx) * q, my + (a.y - my) * q, a.w * q, a.h * q); phDraw(g, pic, a.x, a.y, a.w, a.h); }
-    else { // paint it a touch bigger first for the bleed, then at true size on top
-      const shapes = artSrc() && art ? art.regions.map(r => [[r.poly], r.color]) : res.pieces.map(p => [[p.pts, ...(p.holes || [])], res.woods[p.wood].color]), all = shapes.map(([rings, c]) => { const q = new Path2D(); for (const r of rings) { r.forEach((v, i) => i ? q.lineTo(v[0], v[1]) : q.moveTo(v[0], v[1])); q.closePath(); } return [q, c]; });
-      g.lineJoin = 'round'; g.lineWidth = 0.012; for (const big of [true, false]) { g.save(); if (big) { g.translate(res.W / 2, res.H / 2); g.scale(w / res.W * 1.002, h / res.H * 1.002); g.translate(-res.W / 2, -res.H / 2); } for (const [q, c] of all) { g.strokeStyle = g.fillStyle = c; g.stroke(q); g.fill(q, 'evenodd'); } g.restore(); }
-    }
-    if (markerOn()) markerPaint(g);
-    const blob = await new Promise(r => cv.toBlob(r, 'image/png')), name = `${label()}-print-${w.toFixed(2)}x${h.toFixed(2)}in.png`;
-    if (!blob || !dl) { say('The print file can\'t be saved in this view. Open the page in a browser on your computer.'); return; }
-    try { await dl.save({ filename: name, data: blob }); say(`Saved. Print it ${w.toFixed(2)} × ${h.toFixed(2)} in (${dpi} dots per inch).`); } catch (e) { say(e && e.code === 'declined' ? 'Not saved.' : 'Saving didn\'t work here. Try again, or open the page on a computer.'); }
-  };
   $('save').onclick = () => { settle(); return st.colors === 1 ? saveSVG(`${label()}-cut.svg`, E.boardSVG(res)) : saveSVG(`${label()}-cut.svg`, E.cutSVG(res, { kerf: st.kerf / 25.4, lens: st.woods.map(w => w.len) })); };
   $('kerftest').onclick = () => saveSVG('kerf-test.svg', E.kerfTestSVG());
   for (const b of document.querySelectorAll('#steps4 button')) b.onclick = () => goStep(+b.dataset.go, true); $('next').onclick = () => goStep(step === 4 ? 3 : Math.min(3, step + 1), true); goStep(1);
-  buildSliders(); lookChips(); phInit(); feelChips(); woodRows(); keptRows(); draw();
+  buildSliders(); lookChips(); paperInit(); phInit(); prInit(); artLoad(); feelChips(); woodRows(); keptRows(); draw();
   if (!(window.claude && window.claude.use)) dl = { save: async ({ filename, data }) => { const a = document.createElement('a'), u = URL.createObjectURL(data instanceof Blob ? data : new Blob([data], { type: 'image/svg+xml' })); a.href = u; a.download = filename; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); } };
   if (window.claude && window.claude.use) { window.claude.use('downloads').then(d => { dl = d; }).catch(() => {}); window.claude.use('db').then(db => { if (!db) return; store.db = db; store.watch('keeps', 'kept', cleanKept); store.watch('library', 'mine', cleanMine); }).catch(() => {}); }
 }

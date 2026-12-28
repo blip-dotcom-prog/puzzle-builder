@@ -6,9 +6,9 @@ Design wooden puzzles for a laser cutter.
 
 1. **Style.** Add a photo, set a feeling, or both. They steer the cuts together. You can also hide an image in the puzzle, or upload a shape to make one custom key piece.
 2. **Pieces.** Type how many, how big, and pick the outline.
-3. **Cut.** Save the cut file (SVG, real inches), the print file and a frame. There is a kerf test for your laser.
+3. **Cut.** Save the cut file (SVG, real inches), the print and a frame. Print on paper at true size (PDF) and glue it down, or print right on the wood. There is a kerf test for your laser.
 
-**Locals only** starts with whole pieces shaped like things from a place or a person, like a chairlift, an elk or your own uploads, drawn in marker. The rest of the puzzle flows around them.
+**Locals only** starts with whole pieces shaped like things from a place or a person, like a chairlift, an elk or your own uploads, drawn in marker. The rest of the puzzle flows around them. It also writes art prompts from your photo for any image generator, and turns the art you upload into pieces.
 
 **Tonal** makes a puzzle from flat colors with no image, with a cut file for each color to paint or stain.
 
