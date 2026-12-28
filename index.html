@@ -149,10 +149,29 @@ summary{cursor:pointer;font:400 21px/1.2 var(--display);padding:8px 0}details>.s
 #kept .chip{display:flex;gap:10px;align-items:center}#kept .chip span{color:var(--soft);font-size:20px;line-height:1;padding:4px}
 </style>
 <div class="panel p1">
-<div class="tabs" role="group" aria-label="How to start" style="grid-template-columns:repeat(2,minmax(0,1fr))">
-  <button type="button" id="tab-feel" aria-pressed="true">Make my own</button>
+<div class="tabs" role="group" aria-label="How to start" >
+  <button type="button" id="tab-feel" aria-pressed="true">My own</button>
+  <button type="button" id="tab-local" aria-pressed="false">Locals only</button>
   <button type="button" id="tab-pick" aria-pressed="false">Ready-made</button>
 </div>
+<style>
+.lobox{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px;padding:6px 0 10px}
+.lo{border:1.5px solid var(--line);background:var(--card);border-radius:12px 9px 13px 8px/9px 13px 8px 12px;padding:6px 2px;display:grid;justify-items:center;gap:2px;cursor:pointer;font-size:13.5px;line-height:1.15}
+.lo svg{width:44px;height:44px;fill:var(--soft)}.lo[aria-pressed="true"]{border:2px solid var(--ink);background:var(--pink);color:#2a1233}.lo[aria-pressed="true"] svg{fill:#2a1233}
+#lomine:empty{display:none}
+</style>
+<section class="card" id="localcard">
+  <h2>Locals only</h2>
+  <p class="hint">Pick what belongs to this place or this person. Each one becomes its own piece, and the rest of the puzzle flows around them.</p>
+  <div id="lopacks"></div>
+  <div class="lobox" id="lomine"></div>
+  <div class="row"><label class="btn filebtn">Upload your own<input type="file" id="lopic" accept="image/*" multiple></label><button class="btn" id="loclear" type="button">Clear all</button></div>
+  <div class="field"><label for="loshare"><span>A few</span><span>Lots of them</span></label><input type="range" id="loshare" min="0.05" max="0.35" step="0.01"></div>
+  <div class="field"><label for="losize"><span>Small</span><span>Big</span></label><input type="range" id="losize" min="0" max="1" step="0.05"></div>
+  <div class="chips"><button class="chip" id="lomark" type="button">Marker drawings</button><button class="chip" id="loplain" type="button">Just the cut</button></div>
+  <p class="hint" style="font-size:14px">Telluride set drawn for this page. Some other shapes adapted from <a href="https://game-icons.net" style="color:inherit">game-icons.net</a> (CC BY 3.0), Material Design Icons and Phosphor.</p>
+  <p id="losay" role="status" style="margin:0;font-weight:500"></p>
+</section>
 <section class="card" id="photocard">
   <h2>Add a photo</h2>
   <p class="hint" id="phnote"></p>
@@ -341,15 +360,16 @@ summary{cursor:pointer;font:400 21px/1.2 var(--display);padding:8px 0}details>.s
 </div>
 </div>
 
-<script src="clip.js?v=20261228c"></script>
-<script src="feel.js?v=20261228c"></script>
-<script src="engine.js?v=20261228c"></script>
-<script src="photo.js?v=20261228c"></script>
-<script src="extras.js?v=20261228c"></script>
-<script src="photo-ui.js?v=20261228c"></script>
+<script src="clip.js?v=20261228d"></script>
+<script src="feel.js?v=20261228d"></script>
+<script src="engine.js?v=20261228d"></script>
+<script src="photo.js?v=20261228d"></script>
+<script src="extras.js?v=20261228d"></script>
+<script src="locals.js?v=20261228d"></script>
+<script src="photo-ui.js?v=20261228d"></script>
 <script>
 const E = PuzzleEngine, F = FeelLanguage, KEY = 'scrap-puzzle-v1', $ = id => document.getElementById(id);
-const DEF = { subject: 'tree', style: 'picasso', n: 14, W: 9, seed: 7, scrapW: 3.5, kerf: 0.15, why: false, apart: false, frame: false, kept: [], ownWoods: [], extras: [], ratio: 0, v: 2, ink: 'jam', colors: 1, balance: 0.38, prof: false, shape: 'rect', hidden: '', show: 0.5, vol: 0.4, fit: 'scale', trad: '', root: null, mode: 'feel', from: { type: 'word', key: 'courage' }, base: F.WORDS.courage.d, push: {}, mine: [],
+const DEF = { subject: 'tree', style: 'picasso', n: 14, W: 9, seed: 7, scrapW: 3.5, kerf: 0.15, why: false, apart: false, frame: false, kept: [], ownWoods: [], locals: null, extras: [], ratio: 0, v: 2, ink: 'jam', colors: 1, balance: 0.38, prof: false, shape: 'rect', hidden: '', show: 0.5, vol: 0.4, fit: 'scale', trad: '', root: null, mode: 'feel', from: { type: 'word', key: 'courage' }, base: F.WORDS.courage.d, push: {}, mine: [],
   woods: [{ name: 'Maple', color: '#e8d3a9' }, { name: 'Cherry', color: '#b5693b' }, { name: 'Walnut', color: '#5c3d2a' }, { name: 'Oak', color: '#c9a66b' }, { name: 'Padauk', color: '#a6402a' }] };
 let st, res, dl = null;
 
@@ -367,7 +387,7 @@ const look = k => ({ shape: E.SHAPES[k.shape] ? k.shape : 'rect', hidden: E.HIDD
 const cleanRatio = r => +r >= 0.25 && +r <= 4 ? +r : 0, cleanExtras = x => (Array.isArray(x) ? x : []).map(cleanExtra).filter(Boolean).slice(0, 8);
 const cleanKept = k => {
   const num = (v, d, lo, hi) => { v = Number(v); return isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d; };
-  const o = { id: String(k.id || rid()).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40) || rid(), synced: !!k.synced, seed: Math.round(num(k.seed, 7, 0, 1e6)), ...([0, 1, 2, 3, 4].includes(k.colors) ? { colors: k.colors, ink: k.ink === 'bare' || E.INKS[k.ink] ? k.ink : 'primary' } : {}), n: Math.round(num(k.n, 14, 5, 300)), W: num(k.W, 9, 2, 48), ratio: cleanRatio(k.ratio), extras: cleanExtras(k.extras), ...look(k), fit: ['scale', 'more'].includes(k.fit) ? k.fit : 'fixed', vol: num(k.vol, 0, 0, 1) };
+  const o = { id: String(k.id || rid()).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40) || rid(), synced: !!k.synced, seed: Math.round(num(k.seed, 7, 0, 1e6)), ...([0, 1, 2, 3, 4].includes(k.colors) ? { colors: k.colors, ink: k.ink === 'bare' || E.INKS[k.ink] ? k.ink : 'primary' } : {}), n: Math.round(num(k.n, 14, 5, 300)), W: num(k.W, 9, 2, 48), ratio: cleanRatio(k.ratio), extras: cleanExtras(k.extras), ...(k.locals && k.locals.on ? { locals: cleanLocals(k.locals) } : {}), ...look(k), fit: ['scale', 'more'].includes(k.fit) ? k.fit : 'fixed', vol: num(k.vol, 0, 0, 1) };
   if (k.mode === 'feel') return { ...o, mode: 'feel', from: cleanFrom(k.from), base: F.clean(k.base), root: F.clean(k.root || k.base), push: cleanPush(k.push) };
   if (E.SUBJECTS[k.subject] && k.subject !== 'test' && k.subject !== 'composed' && E.STYLES[k.style] && k.style !== 'feel') return { ...o, mode: 'pick', subject: k.subject, style: k.style };
   return null;
@@ -377,7 +397,7 @@ const AWAY = k => k === 'mountain' || (E.SUBJECTS[k] || {}).series === 'tellurid
 function norm(s) {
   const num = (v, d, lo, hi) => { v = Number(v); return isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d; };
   const woods = (Array.isArray(s.woods) ? s.woods : []).filter(w => w && /^#[0-9a-fA-F]{6}$/.test(w.color)).slice(0, 12).map(w => { const o = { name: String(w.name || 'Wood').slice(0, 30), color: w.color }; if (w.w > 0 && w.len > 0 && isFinite(w.w) && isFinite(w.len)) { o.w = +w.w; o.len = +w.len; } return o; });
-  return { ownWoods: Array.isArray(s.ownWoods) ? s.ownWoods.filter(w => w && /^#[0-9a-fA-F]{6}$/.test(w.color)).slice(0, 12).map(w => ({ name: String(w.name || 'Color').slice(0, 30), color: w.color })) : [], extras: cleanExtras(s.extras), ratio: cleanRatio(s.ratio), subject: !AWAY(s.subject) && E.SUBJECTS[s.subject] && s.subject !== 'test' && s.subject !== 'composed' ? s.subject : 'tree', style: E.STYLES[s.style] && s.style !== 'feel' ? s.style : 'picasso',
+  return { locals: cleanLocals(s.locals), ownWoods: Array.isArray(s.ownWoods) ? s.ownWoods.filter(w => w && /^#[0-9a-fA-F]{6}$/.test(w.color)).slice(0, 12).map(w => ({ name: String(w.name || 'Color').slice(0, 30), color: w.color })) : [], extras: cleanExtras(s.extras), ratio: cleanRatio(s.ratio), subject: !AWAY(s.subject) && E.SUBJECTS[s.subject] && s.subject !== 'test' && s.subject !== 'composed' ? s.subject : 'tree', style: E.STYLES[s.style] && s.style !== 'feel' ? s.style : 'picasso',
     n: Math.round(num(s.n, 14, 5, 300)), W: num(s.W, 9, 2, 48), seed: Math.round(num(s.seed, 7, 0, 1e6)), scrapW: num(s.scrapW, 3.5, 2, 3.5), kerf: num(s.kerf, 0.15, 0, 0.5),
     why: !!s.why, apart: !!s.apart, frame: !!s.frame, v: 2, ink: s.ink === 'bare' || E.INKS[s.ink] ? s.ink : 'jam', colors: s.v === 2 && [0, 1, 2, 3, 4].includes(+s.colors) ? +s.colors : 1, balance: num(s.balance, 0.38, 0.2, 0.8), prof: false,
     ...look(s), hidden: '', fit: ['scale', 'more', 'fixed'].includes(s.fit) ? s.fit : 'scale', vol: num(s.vol, 0.4, 0, 1),
@@ -393,7 +413,7 @@ const args = () => ({ subject: st.mode === 'feel' ? 'composed' : st.subject, sty
 const workName = k => { const w = F.WORKS.find(x => x.key === k); return w ? `${w.artist}, ${w.title}` : ''; };
 function fromName(f) { return f.type === 'word' ? F.WORDS[f.key].name : f.type === 'art' ? f.keys.map(k => F.WORKS.find(w => w.key === k).artist).join(' × ') : f.type === 'mine' ? f.word : f.type === 'keeps' ? 'My keeps' : 'Your picture'; }
 const slug = t => t.normalize('NFD').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase() || 'puzzle';
-const label = () => phSrc() ? 'photo-' + (photos.indexOf(pic) + 1) + '-' + slug(fromName(st.from)) + (st.shape === 'photo' ? '' : '-' + st.shape) + '-' + st.W + 'in' : st.mode === 'feel' ? slug(fromName(st.from)) + (st.trad ? '-' + st.trad : '') + (st.shape === 'rect' ? '' : '-' + st.shape) + '-' + st.W + 'in' : `${st.subject}-${st.style}`;
+const label = () => (localsOn() ? 'locals-' : '') + label0(), label0 = () => phSrc() ? 'photo-' + (photos.indexOf(pic) + 1) + '-' + slug(fromName(st.from)) + (st.shape === 'photo' ? '' : '-' + st.shape) + '-' + st.W + 'in' : st.mode === 'feel' ? slug(fromName(st.from)) + (st.trad ? '-' + st.trad : '') + (st.shape === 'rect' ? '' : '-' + st.shape) + '-' + st.W + 'in' : `${st.subject}-${st.style}`;
 let queued = false;
 let later = 0;
 const drawSoon = () => { if (st.n > 70 || (st.fit === 'more' && st.W > 12)) { clearTimeout(later); later = setTimeout(draw, 130); return; } if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; draw(); }); };
@@ -403,7 +423,7 @@ function draw(now) {
   $('mat').classList.toggle('busy', !got);
   if (!got) { if (!res) res = E.generate(args()); if (!res.photo) $('stats').textContent = 'Cutting…'; phUI(); return; }
   res = got;
-  $('mat').innerHTML = E.renderPreview(res, { why: st.why && !phPaint, apart: st.apart, frame: st.frame, ...(st.colors === 1 && st.ink === 'bare' ? { board: boardColor() } : photoOn() ? { image: pic.url, at: phAt(), lines: phPaint ? 'off' : phLines, wood: phWood ? boardColor() : '' } : st.colors === 1 && artSrc() && art ? { image: art.url, at: [0, 0, 1, 1], lines: phLines } : {}) });
+  $('mat').innerHTML = E.renderPreview(res, { over: markerOn() ? `<g stroke-linecap="round" stroke-linejoin="round">${markerSVG(Math.max(res.W, res.H) / 9)}</g>` : '', why: st.why && !phPaint, apart: st.apart, frame: st.frame, ...(st.colors === 1 && st.ink === 'bare' ? { board: boardColor() } : photoOn() ? { image: pic.url, at: phAt(), lines: phPaint ? 'off' : phLines, wood: phWood ? boardColor() : '' } : st.colors === 1 && artSrc() && art ? { image: art.url, at: [0, 0, 1, 1], lines: phLines } : {}) });
   const board = st.colors === 1; phUI(); phOverlay(); exUI();
   const s = res.stats;
   const inch = v => (Math.ceil(v * 10) / 10).toFixed(1).replace('.0', '');
@@ -414,7 +434,7 @@ function draw(now) {
   if (s.loose) w.push(`${s.loose} small piece${s.loose > 1 ? 's have' : ' has'} no key because they are too small for one. A wider puzzle or fewer pieces fixes it.`);
   $('warn').hidden = !w.length; $('warn').textContent = w.join(' ');
   const feel = !ph && st.mode === 'feel', sty = ph ? { why: PHWHY, rule: fromName(st.from) + tradName(st.trad) + ', on your photo' } : feel ? E.feelStyle(dials()) : E.STYLES[st.style];
-  const tab = st.mode, own = tab === 'feel'; for (const t of ['feel', 'pick']) $('tab-' + t).setAttribute('aria-pressed', t === tab); for (const id of ['photocard', 'compose', 'compose2', 'pushcard', 'hidecard', 'keycard']) $(id).hidden = !own; $('keepit').hidden = ph; st.photo = pic ? pic.id : st.photo || '';
+  const tab = st.mode, own = tab === 'feel'; const town = own && st.locals.on; for (const [t, on] of [['feel', own && !town], ['local', town], ['pick', !own]]) $('tab-' + t).setAttribute('aria-pressed', on); $('localcard').hidden = !town; if (town) loSay(); for (const id of ['photocard', 'compose', 'compose2', 'pushcard', 'hidecard', 'keycard']) $(id).hidden = !own; $('keepit').hidden = ph; st.photo = pic ? pic.id : st.photo || '';
   lookUI(own); $('pickbox').hidden = tab !== 'pick';
   if (own) feelUI();
   $('mode').textContent = ph ? 'Photo and feeling together' : feel ? 'What the dials are doing' : sty.name + ' mode'; $('rule').textContent = ph ? sty.rule : feel ? fromName(st.from) + tradName(st.trad) + (Object.keys(st.push).length ? ', pushed' : '') : sty.rule;
@@ -467,7 +487,7 @@ function keptRows() {
     const x = Object.assign(document.createElement('span'), { textContent: '×', title: 'Remove' });
     x.onclick = e => { e.stopPropagation(); st.kept = st.kept.filter(q => q.id !== k.id); store.drop('keeps', k); keptRows(); feelChips(); keep(); };
     b.append(x);
-    b.onclick = () => { st.src = 'art'; st.ratio = k.ratio; st.extras = cleanExtras(k.extras); Object.assign(st, k.mode === 'feel' ? { mode: 'feel', from: k.from, base: { ...k.base }, root: { ...k.root }, push: { ...k.push } } : { mode: 'pick', subject: k.subject, style: k.style }, { seed: k.seed, n: k.n, W: k.W, shape: k.shape, hidden: k.hidden, trad: k.trad, show: k.show, fit: k.fit, vol: k.vol, ...(k.colors == null ? {} : { colors: k.colors, ink: k.ink }), ...(k.shape === 'photo' ? { ar: k.ar } : {}) }); exRows(); feelChips(); draw(); };
+    b.onclick = () => { st.src = 'art'; st.ratio = k.ratio; st.extras = cleanExtras(k.extras); st.locals = k.locals ? cleanLocals(k.locals) : { ...st.locals, on: false }; loRows(); Object.assign(st, k.mode === 'feel' ? { mode: 'feel', from: k.from, base: { ...k.base }, root: { ...k.root }, push: { ...k.push } } : { mode: 'pick', subject: k.subject, style: k.style }, { seed: k.seed, n: k.n, W: k.W, shape: k.shape, hidden: k.hidden, trad: k.trad, show: k.show, fit: k.fit, vol: k.vol, ...(k.colors == null ? {} : { colors: k.colors, ink: k.ink }), ...(k.shape === 'photo' ? { ar: k.ar } : {}) }); exRows(); feelChips(); draw(); };
     return b;
   }));
 }
@@ -552,7 +572,7 @@ function buildSliders() {
 // Your words and keeps are saved with the page, so they follow you to other devices and Claude can read them.
 const store = {
   db: null,
-  put(col, it) { if (!this.db) return; const { synced, ...doc } = it; this.db.doc(col + '/' + it.id).set(JSON.parse(JSON.stringify({ ...doc, ...(doc.extras ? { extras: doc.extras.map(flatExtra) } : {}), at: Date.now() }))).then(() => { it.synced = true; keep(); }).catch(() => {}); },
+  put(col, it) { if (!this.db) return; const { synced, ...doc } = it; this.db.doc(col + '/' + it.id).set(JSON.parse(JSON.stringify({ ...doc, ...(doc.extras ? { extras: doc.extras.map(flatExtra) } : {}), ...(doc.locals ? { locals: { ...doc.locals, mine: doc.locals.mine.map(flatExtra) } } : {}), at: Date.now() }))).then(() => { it.synced = true; keep(); }).catch(() => {}); },
   drop(col, it) { if (this.db) this.db.doc(col + '/' + it.id).delete().catch(() => {}); },
   watch(col, key, fix) {
     this.db.collection(col).onSnapshot(sn => {
@@ -614,11 +634,11 @@ function init() {
     draw();
   };
   $('keepit').onclick = () => {
-    const k = cleanKept({ ...(st.mode === 'feel' ? { mode: 'feel', from: st.from, base: st.base, root: st.root, push: st.push } : { mode: 'pick', subject: st.subject, style: st.style }), seed: st.seed, n: st.n, W: st.W, shape: st.shape, ar: st.ar, hidden: st.hidden, trad: st.trad, show: st.show, fit: st.fit, vol: st.vol, colors: st.colors, ink: st.ink, ratio: st.ratio, extras: st.extras });
+    const k = cleanKept({ ...(st.mode === 'feel' ? { mode: 'feel', from: st.from, base: st.base, root: st.root, push: st.push } : { mode: 'pick', subject: st.subject, style: st.style }), seed: st.seed, n: st.n, W: st.W, shape: st.shape, ar: st.ar, hidden: st.hidden, trad: st.trad, show: st.show, fit: st.fit, vol: st.vol, colors: st.colors, ink: st.ink, ratio: st.ratio, extras: st.extras, locals: st.mode === 'feel' && st.locals.on ? st.locals : null });
     const sig = q => JSON.stringify({ ...q, id: 0, synced: 0, at: 0 }); if (st.kept.some(q => sig(q) === sig(k))) return;
     st.kept.unshift(k); store.put('keeps', k); keptRows(); feelChips(); keep();
   };
-  const go = mode => { phPaint = exMove = null; st.mode = mode; draw(); }; $('tab-feel').onclick = () => go('feel'); $('tab-pick').onclick = () => go('pick');
+  const go = mode => { phPaint = exMove = null; st.mode = mode; draw(); }; $('tab-feel').onclick = () => { st.locals.on = false; go('feel'); }; $('tab-local').onclick = () => { st.locals.on = true; if (st.n < 30) st.n = 50; go('feel'); }; $('tab-pick').onclick = () => go('pick');
   $('unpush').onclick = () => { st.push = {}; phFeel(); draw(); };
   $('mix').oninput = e => { st.from.m = +e.target.value; st.root = artBase(st.from); st.base = F.take(st.root, st.trad); drawSoon(); };
   let reading = null;
@@ -654,6 +674,7 @@ function init() {
       const shapes = artSrc() && art ? art.regions.map(r => [[r.poly], r.color]) : res.pieces.map(p => [[p.pts, ...(p.holes || [])], res.woods[p.wood].color]), all = shapes.map(([rings, c]) => { const q = new Path2D(); for (const r of rings) { r.forEach((v, i) => i ? q.lineTo(v[0], v[1]) : q.moveTo(v[0], v[1])); q.closePath(); } return [q, c]; });
       g.lineJoin = 'round'; g.lineWidth = 0.012; for (const big of [true, false]) { g.save(); if (big) { g.translate(res.W / 2, res.H / 2); g.scale(w / res.W * 1.002, h / res.H * 1.002); g.translate(-res.W / 2, -res.H / 2); } for (const [q, c] of all) { g.strokeStyle = g.fillStyle = c; g.stroke(q); g.fill(q, 'evenodd'); } g.restore(); }
     }
+    if (markerOn()) markerPaint(g);
     const blob = await new Promise(r => cv.toBlob(r, 'image/png')), name = `${label()}-print-${w.toFixed(2)}x${h.toFixed(2)}in.png`;
     if (!blob || !dl) { say('The print file can\'t be saved in this view. Open the page in a browser on your computer.'); return; }
     try { await dl.save({ filename: name, data: blob }); say(`Saved. Print it ${w.toFixed(2)} × ${h.toFixed(2)} in (${dpi} dots per inch).`); } catch (e) { say(e && e.code === 'declined' ? 'Not saved.' : 'Saving didn\'t work here. Try again, or open the page on a computer.'); }

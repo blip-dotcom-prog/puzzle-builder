@@ -860,9 +860,9 @@
       const at = o.at || [0, 0, 1, 1], blend = o.wood ? ' style="mix-blend-mode:multiply"' : '', under = o.wood ? safeColor(o.wood) : '#fff', real8 = f(0.008 / u), bold = Math.max(0.009, 0.022 * fine);
       const stroke = d => o.lines === 'off' ? '' : o.lines === 'real' ? `<path d="${d}" fill="none" stroke="#1d120b" stroke-width="${real8}" stroke-linejoin="round"/>` : `<path d="${d}" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="${f(bold * 2.4)}" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#17130f" stroke-width="${f(bold)}" stroke-linejoin="round"/>`;
       const list = k ? res.pieces.map(p => [shapeOf(p), shift(p)]) : [[pathOf(res.poly), [0, 0]]];
-      s += `<defs><image id="pzimg" data-w="${f(W)}" data-h="${f(H)}" href="${esc(o.image)}" x="${f(at[0] * W)}" y="${f(at[1] * H)}" width="${f(at[2] * W)}" height="${f(at[3] * H)}" preserveAspectRatio="none"/>${list.map((q, i) => `<clipPath id="pz${i}"><path clip-rule="evenodd" d="${q[0]}"/></clipPath>`).join('')}</defs><g style="isolation:isolate">`;
-      list.forEach(([d, [tx, ty]], i) => { s += `<g transform="translate(${f(tx)} ${f(ty)})"><path d="${d}" fill="${under}" fill-rule="evenodd"/><g clip-path="url(#pz${i})"${blend}><use href="#pzimg"/></g>${k ? stroke(d) : ''}</g>`; });
-      s += '</g>' + (k ? '' : stroke(res.pieces.map(shapeOf).join('')));
+      s += `<defs><image id="pzimg" data-w="${f(W)}" data-h="${f(H)}" href="${esc(o.image)}" x="${f(at[0] * W)}" y="${f(at[1] * H)}" width="${f(at[2] * W)}" height="${f(at[3] * H)}" preserveAspectRatio="none"/>${k && o.over ? `<g id="pzover">${o.over}</g>` : ''}${list.map((q, i) => `<clipPath id="pz${i}"><path clip-rule="evenodd" d="${q[0]}"/></clipPath>`).join('')}</defs><g style="isolation:isolate">`;
+      list.forEach(([d, [tx, ty]], i) => { s += `<g transform="translate(${f(tx)} ${f(ty)})"><path d="${d}" fill="${under}" fill-rule="evenodd"/><g clip-path="url(#pz${i})"${blend}><use href="#pzimg"/>${k && o.over ? '<use href="#pzover"/>' : ''}</g>${k ? stroke(d) : ''}</g>`; });
+      s += '</g>' + (k ? '' : (o.over || '') + stroke(res.pieces.map(shapeOf).join('')));
     } else for (const p of res.pieces) {
       const [tx, ty] = shift(p);
       s += `<path class="pc${p.tooWide ? ' wide' : ''}" fill-rule="evenodd" d="${shapeOf(p)}" fill="${o.board ? safeColor(o.board) : safeColor(res.woods[p.wood].color)}"${p.tooWide ? '' : ln} transform="translate(${f(tx)} ${f(ty)})"/>`;

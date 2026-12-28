@@ -8,6 +8,8 @@ Design wooden puzzles for a laser cutter.
 2. **Pieces.** Type how many, how big, and pick the outline.
 3. **Cut.** Save the cut file (SVG, real inches), the print file and a frame. There is a kerf test for your laser.
 
+**Locals only** starts with whole pieces shaped like things from a place or a person, like a chairlift, an elk or your own uploads, drawn in marker. The rest of the puzzle flows around them.
+
 **Tonal** makes a puzzle from flat colors with no image, with a cut file for each color to paint or stain.
 
 Test the fit on an offcut first. Lasers and woods differ.
@@ -22,6 +24,7 @@ It is plain HTML and JavaScript with no build step. Serve the folder with any we
 
 - [polygon-clipping](https://github.com/mfogel/polygon-clipping) (MIT)
 - [Human](https://github.com/vladmandic/human) and its models by Vladimir Mandic (MIT), used to find faces and people
+- Some Locals only shapes adapted from [game-icons.net](https://game-icons.net) by Lorc, Delapouite and contributors ([CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)), Material Design Icons (Apache 2.0) and Phosphor Icons (MIT)
 - Fonts: Londrina Solid, Jost and Caveat, from Google Fonts (Open Font License)
 
 Full notices are in `THIRD-PARTY.md`.
