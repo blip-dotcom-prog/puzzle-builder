@@ -1,5 +1,5 @@
 // PhotoCut: grows puzzle pieces out of a photo, so the cuts settle on the picture's own lines.
-// 1. Read colour edges and the direction the picture flows. 2. Spread seeds and grow each one, paying a toll to cross an edge.
+// 1. Read color edges and the direction the picture flows. 2. Spread seeds and grow each one, paying a toll to cross an edge.
 // 3. Remove anything too thin to survive as wood. 4. Trace shared borders once, smooth them, 5. add keys that never touch another cut.
 (function (root) {
   'use strict';
@@ -32,8 +32,19 @@
     // Direction of flow, from near and far, so a calm sky takes its direction from what surrounds it.
     const m = Math.max(w, h), near = [xx, xy, yy].map(t => blur(t, w, h, m / 45)), far = [xx, xy, yy].map(t => blur(t, w, h, m / 12)), tx = new Float32Array(n), ty = new Float32Array(n), coh = new Float32Array(n);
     for (let i = 0; i < n; i++) { const a = near[0][i] + 0.15 * far[0][i], b = near[1][i] + 0.15 * far[1][i], c = near[2][i] + 0.15 * far[2][i], d = Math.hypot(a - c, 2 * b), th = 0.5 * Math.atan2(2 * b, a - c) + Math.PI / 2; tx[i] = Math.cos(th); ty[i] = Math.sin(th); coh[i] = d / (a + c + 1e-7); }
+    let e0 = 0; for (let i = 0; i < n; i++) e0 += near[0][i] + near[2][i];
     const busy = blur(edge, w, h, m / 30), top = Float32Array.from(busy).sort()[Math.floor(n * 0.95)] || 1; for (let i = 0; i < n; i++) busy[i] = Math.min(1, busy[i] / top);
-    return { w, h, lab, sm, edge, tx, ty, coh, busy };
+    return { w, h, lab, sm, edge, tx, ty, coh, busy, near, far, e0: e0 / n + 1e-9 };
+  }
+  // Steer by two pictures at once: a photo and the plan a feeling makes. m: 0 is all photo, 1 is all feeling.
+  function blend(A, B, m) {
+    const n = A.edge.length, a = Math.min(1, 2 - 2 * m), b = Math.min(1, 2 * m), edge = new Float32Array(n), tx = new Float32Array(n), ty = new Float32Array(n), coh = new Float32Array(n), ka = (1 - m) / A.e0, kb = m / B.e0;
+    for (let i = 0; i < n; i++) { edge[i] = Math.max(A.edge[i] * a, B.edge[i] * b); const T = c => ka * (A.near[c][i] + 0.15 * A.far[c][i]) + kb * (B.near[c][i] + 0.15 * B.far[c][i]), x = T(0), y = T(1), z = T(2), d = Math.hypot(x - z, 2 * y), th = 0.5 * Math.atan2(2 * y, x - z) + Math.PI / 2; tx[i] = Math.cos(th); ty[i] = Math.sin(th); coh[i] = d / (x + z + 1e-7); }
+    return { ...A, edge, tx, ty, coh };
+  }
+  // The outline of a silhouette: one smooth ring per separate part, biggest first.
+  function rings(mask, w, h) {
+    return trace(Int32Array.from(mask), w, h).filter(a => a.loop).map(a => { let p = a.pts.slice(0, -1); for (let t = 0; t < 5; t++) p = p.map((v, i) => { const x = p[(i - 1 + p.length) % p.length], y = p[(i + 1) % p.length]; return [v[0] / 2 + (x[0] + y[0]) / 4, v[1] / 2 + (x[1] + y[1]) / 4]; }); const m = Math.floor(p.length / 2); return [...rdp(p.slice(0, m + 1), 0.35).slice(0, -1), ...rdp([...p.slice(m), p[0]], 0.35).slice(0, -1)]; }).filter(p => p.length > 3).sort((x, y) => Math.abs(area(y)) - Math.abs(area(x)));
   }
 
   // ---------- growing ----------
@@ -68,14 +79,14 @@
     return D;
   }
   // Keep only what is thick enough to be wood: shrink every piece, keep its biggest core, then grow the cores back until they meet.
-  function thicken(lab, zone, w, h, r) {
-    const n = w * h, D = rimDist(lab, w, h), core = new Int32Array(n); for (let i = 0; i < n; i++) if (lab[i] && D[i] > r) core[i] = lab[i];
+  function thicken(lab, zone, w, h, r, pure) {
+    const n = w * h, D = rimDist(lab, w, h), core = new Int32Array(n); for (let i = 0; i < n; i++) if (lab[i] && D[i] > (pure.has(lab[i]) ? Math.min(r, 1.3) : r)) core[i] = lab[i];
     const { id, list } = comps(core, w, h), best = new Map(); list.forEach((c, i) => { if (!best.has(c.l) || list[best.get(c.l)].n < c.n) best.set(c.l, i); });
-    const keep = new Set([...best.values()].filter(i => list[i].n > r * r * 0.8)), out = new Int32Array(n), C = new Float32Array(n).fill(1e9), heads = []; let top = 0;
+    const keep = new Set([...best.values()].filter(i => list[i].n > r * r * 0.8 || pure.has(list[i].l))), out = new Int32Array(n), C = new Float32Array(n).fill(1e9), heads = []; let top = 0;
     const push = (i, d) => { const b = Math.floor(d * 4); (heads[b] || (heads[b] = [])).push(i); if (b > top) top = b; };
     for (let i = 0; i < n; i++) if (core[i] && keep.has(id[i])) { out[i] = core[i]; C[i] = 0; push(i, 0); }
     if (!top && !heads[0]) return lab;
-    for (let b = 0; b <= top; b++) { const q = heads[b]; if (!q) continue; for (let z = 0; z < q.length; z++) { const i = q[z], x = i % w, y = (i - x) / w; if (Math.floor(C[i] * 4) !== b) continue; for (let e = 0; e < 8; e++) { const X = x + NB[e][0], Y = y + NB[e][1]; if (X < 0 || Y < 0 || X >= w || Y >= h) continue; const j = Y * w + X; if (!lab[j]) continue; if (e > 3 && (!lab[y * w + X] || !lab[Y * w + x])) continue; const d = C[i] + NB[e][2] + (lab[j] !== out[i] ? r * 0.7 : 0) + (zone[j] !== zone[i] ? r * 3 : 0); if (d < C[j] - 1e-4) { C[j] = d; out[j] = out[i]; push(j, d); } } } heads[b] = null; }
+    for (let b = 0; b <= top; b++) { const q = heads[b]; if (!q) continue; for (let z = 0; z < q.length; z++) { const i = q[z], x = i % w, y = (i - x) / w; if (Math.floor(C[i] * 4) !== b) continue; for (let e = 0; e < 8; e++) { const X = x + NB[e][0], Y = y + NB[e][1]; if (X < 0 || Y < 0 || X >= w || Y >= h) continue; const j = Y * w + X; if (!lab[j]) continue; if (e > 3 && (!lab[y * w + X] || !lab[Y * w + x])) continue; const d = C[i] + NB[e][2] + (lab[j] !== out[i] ? r * 0.7 : 0) + (zone[j] !== zone[i] ? r * 3 : 0) + (pure.has(out[i]) !== pure.has(lab[j]) ? r * 6 : 0); if (d < C[j] - 1e-4) { C[j] = d; out[j] = out[i]; push(j, d); } } } heads[b] = null; }
     return out;
   }
   function tidy(lab, w, h) { // one connected part per label, and no two pieces that touch only at a corner
@@ -115,18 +126,20 @@
     let inA = 0; for (let i = 0; i < n; i++) inA += inside[i]; const N = Math.max(3, Math.min(300, o.N)), avg = inA / N, rad = Math.sqrt(avg), thin = Math.max(1.6, rad * 0.13);
     const k = { flow: o.flow || 0, vary: o.vary || 0, toll: (o.follow == null ? 0.7 : o.follow) * rad * 0.55 };
     // Zones: a cut always runs along a zone's edge.
-    const zone = new Int32Array(n), calm = new Uint8Array(n); for (let i = 0; i < n; i++) zone[i] = inside[i] ? 1 : 0; let nz = 1; const fixed = [], wholes = [];
-    for (const t of o.things || []) { const m = blur(Float32Array.from(t.mask), w, h, Math.max(1, thin * 0.45)); nz++; const pix = []; for (let i = 0; i < n; i++) if (m[i] > 0.5 && inside[i]) pix.push(i); if (pix.length < avg * 0.06) continue;
-      if (t.mode === 'whole') { wholes.push(pix); for (const i of pix) calm[i] = 1; } else { for (const i of pix) zone[i] = nz; if (t.mode === 'exact') { fixed.push(nz); for (const i of pix) calm[i] = 1; } } }
+    const zone = new Int32Array(n), calm = new Uint8Array(n); for (let i = 0; i < n; i++) zone[i] = inside[i] ? 1 : 0; let nz = 1; const fixed = [], wholes = [], keyZ = [], cleanZ = [], pure = new Set();
+    for (const t of o.things || []) { if (t.mode === 'key') continue; const m = blur(Float32Array.from(t.mask), w, h, Math.max(1, thin * 0.45)); nz++; const pix = []; for (let i = 0; i < n; i++) if (m[i] > 0.5 && inside[i]) pix.push(i); if (pix.length < avg * 0.06) continue;
+      if (t.mode === 'whole') { wholes.push(pix); for (const i of pix) calm[i] = 1; } else { for (const i of pix) zone[i] = nz; if (t.clean) cleanZ.push(nz); if (t.mode === 'exact') { fixed.push(nz); for (const i of pix) calm[i] = 1; } } }
     // A face can straddle zones. It belongs to the one that holds most of it.
     for (const pix of wholes) { const c = new Map(); for (const i of pix) c.set(zone[i], (c.get(zone[i]) || 0) + 1); const z = [...c].sort((a, b) => b[1] - a[1])[0][0]; for (const i of pix) zone[i] = z; }
-    { const { id, list } = comps(zone, w, h); for (let r = 0, left = 1; left && r < 300; r++) { left = 0; for (let i = 0; i < n; i++) if (zone[i] && id[i] >= 0 && list[id[i]].n < avg * 0.12) { const x = i % w; let g = 0; for (const j of [x ? i - 1 : -1, x < w - 1 ? i + 1 : -1, i - w, i + w]) if (j >= 0 && j < n && zone[j] && id[j] !== id[i]) g = j + 1; if (g) { zone[i] = zone[g - 1]; id[i] = id[g - 1]; } else left++; } } for (let i = 0; i < n; i++) if (id[i] >= 0 && zone[i]) zone[i] = zone[i] * 1000 + id[i] % 1000; }
+    for (const t of o.things || []) if (t.mode === 'key') { nz++; let c = 0; for (let i = 0; i < n; i++) if (t.mask[i] && inside[i]) { zone[i] = nz; calm[i] = 1; c++; } if (c) { fixed.push(nz); keyZ.push(nz); } }
+    if (keyZ.length) for (let q = 0; q < wholes.length; q++) wholes[q] = wholes[q].filter(i => !keyZ.includes(zone[i])); for (let q = wholes.length - 1; q >= 0; q--) if (!wholes[q].length) wholes.splice(q, 1);
+    { const { id, list } = comps(zone, w, h); for (let r = 0, left = 1; left && r < 300; r++) { left = 0; for (let i = 0; i < n; i++) if (zone[i] && id[i] >= 0 && list[id[i]].n < (keyZ.includes(list[id[i]].l) ? 12 : avg * 0.12)) { const x = i % w; let g = 0; for (const j of [x ? i - 1 : -1, x < w - 1 ? i + 1 : -1, i - w, i + w]) if (j >= 0 && j < n && zone[j] && id[j] !== id[i]) g = j + 1; if (g) { zone[i] = zone[g - 1]; id[i] = id[g - 1]; } else left++; } } for (let i = 0; i < n; i++) if (id[i] >= 0 && zone[i]) zone[i] = zone[i] * 1000 + id[i] % 1000; }
     // Seeds, shared out by area. Busy parts can take more.
     const cells = new Map(); for (let i = 0; i < n; i++) if (zone[i]) { const c = cells.get(zone[i]) || cells.set(zone[i], { pix: [], wt: 0, n: 0 }).get(zone[i]); if (!calm[i]) c.pix.push(i); c.wt += 1 + k.vary * 1.6 * R.busy[i]; }
     let label = 0; const src = []; const wl = wholes.map(pix => { const s = [++label, pix, zone[pix[0]], true]; src.push(s); return s; });
-    let wt = 0; for (const c of cells.values()) wt += c.wt; const free = Math.max(1, N - wl.length);
+    let wt = 0; for (const c of cells.values()) wt += c.wt; const free = Math.max(1, N - wl.length - keyZ.length);
     for (const [z, c] of cells) {
-      if (fixed.includes(Math.floor(z / 1000))) { src.push([++label, [c.pix[0] || 0], z, true]); if (!c.pix.length) { for (let i = 0; i < n; i++) if (zone[i] === z) { src[src.length - 1][1] = [i]; break; } } continue; }
+      if (fixed.includes(Math.floor(z / 1000))) { if (keyZ.includes(Math.floor(z / 1000))) pure.add(label + 1); src.push([++label, [c.pix[0] || 0], z, true]); if (!c.pix.length) { for (let i = 0; i < n; i++) if (zone[i] === z) { src[src.length - 1][1] = [i]; break; } } continue; }
       const has = wl.filter(s => s[2] === z).length, want = Math.max(has ? 0 : 1, Math.round(free * c.wt / wt)), got = []; if (!c.pix.length) continue;
       for (let q = 0; q < want; q++) { let b = -1, bd = -1; for (let t = 0; t < 14; t++) { const i = c.pix[Math.floor(rand() * c.pix.length)], x = i % w, y = (i - x) / w; let d = 1e9; for (const [X, Y] of got) d = Math.min(d, Math.hypot(X - x, Y - y)); d *= 1 + k.vary * 0.6 * R.busy[i]; if (d > bd) { bd = d; b = i; } } got.push([b % w, (b - b % w) / w]); src.push([++label, [b], z, false]); }
     }
@@ -137,12 +150,12 @@
       for (const s of src) if (!s[3] && bi[s[0]] >= 0) s[1] = [bi[s[0]]];
     }
     for (let i = 0; i < n; i++) if (!inside[i]) lab[i] = 0;
-    lab = thicken(lab, zone, w, h, thin); lab = tidy(thicken(lab, zone, w, h, thin * 0.8), w, h);
+    lab = thicken(lab, zone, w, h, thin, pure); lab = tidy(thicken(lab, zone, w, h, thin * 0.8, pure), w, h);
     // Pieces far smaller than the rest join the neighbour they share the most border with.
-    for (let pass = 0; pass < 4; pass++) { const sz = new Map(); for (let i = 0; i < n; i++) if (lab[i]) sz.set(lab[i], (sz.get(lab[i]) || 0) + 1); const small = [...sz].filter(([l, c]) => c < avg * 0.2).map(q => q[0]); if (!small.length) break; const sh = new Map(small.map(l => [l, new Map()])); for (let i = 0; i < n; i++) { const m = sh.get(lab[i]); if (!m) continue; const x = i % w; for (const j of [x ? i - 1 : -1, x < w - 1 ? i + 1 : -1, i - w, i + w]) if (j >= 0 && j < n && lab[j] && lab[j] !== lab[i]) m.set(lab[j], (m.get(lab[j]) || 0) + (zone[j] === zone[i] ? 4 : 1)); }
-      const to = new Map(); for (const [l, m] of sh) { const b = [...m].filter(q => !to.has(q[0])).sort((a, c) => c[1] - a[1])[0]; if (b && ![...to.values()].includes(l)) to.set(l, b[0]); } if (!to.size) break; for (let i = 0; i < n; i++) if (to.has(lab[i])) lab[i] = to.get(lab[i]); }
+    for (let pass = 0; pass < 4; pass++) { const sz = new Map(); for (let i = 0; i < n; i++) if (lab[i]) sz.set(lab[i], (sz.get(lab[i]) || 0) + 1); const small = [...sz].filter(([l, c]) => c < avg * 0.2 && !pure.has(l)).map(q => q[0]); if (!small.length) break; const sh = new Map(small.map(l => [l, new Map()])); for (let i = 0; i < n; i++) { const m = sh.get(lab[i]); if (!m) continue; const x = i % w; for (const j of [x ? i - 1 : -1, x < w - 1 ? i + 1 : -1, i - w, i + w]) if (j >= 0 && j < n && lab[j] && lab[j] !== lab[i]) m.set(lab[j], (m.get(lab[j]) || 0) + (zone[j] === zone[i] ? 4 : 1)); }
+      const to = new Map(); for (const [l, m] of sh) { const b = [...m].filter(q => !to.has(q[0]) && !pure.has(q[0])).sort((a, c) => c[1] - a[1])[0]; if (b && ![...to.values()].includes(l)) to.set(l, b[0]); } if (!to.size) break; for (let i = 0; i < n; i++) if (to.has(lab[i])) lab[i] = to.get(lab[i]); }
     tidy(lab, w, h);
-    return finish(o, R, lab, calm, { rad, thin, avg, rand, wholes });
+    return finish(o, R, lab, calm, { rad, thin, avg, rand, wholes, pure, zone, cleanZ });
   }
 
   function finish(o, R, lab, calm, q) {
@@ -158,12 +171,15 @@
     const arcs = raw.map(a => { const p = a.pts.map(v => [v[0] * sx, v[1] * sy]); if (!a.loop) { p[0] = a.A.p; p[p.length - 1] = a.B.p; } return { l: a.l, r: a.r, loop: a.loop, A: a.A, B: a.B, rim: !a.l || !a.r, p, raw: p.slice() }; });
     // Smooth every shared border and the points where they meet.
     const inner = arcs.filter(a => !a.rim); for (const a of inner) if (!a.loop) { a.A.arcs.push([a, 0]); a.B.arcs.push([a, 1]); }
+    const home = new Map(), pure = q.pure; { const c = new Map(); for (let i = 0; i < lab.length; i++) if (lab[i]) { const k = lab[i] * 1000 + Math.floor(q.zone[i] / 1000); c.set(k, (c.get(k) || 0) + 1); } for (const [k, v] of c) { const l = Math.floor(k / 1000); if (!home.has(l) || home.get(l)[1] < v) home.set(l, [k % 1000, v]); } }
+    // Edges of a key piece or a hidden figure stay crisp, and a key piece carries no knobs: the pieces around it lock together and hold it.
+    for (const a of inner) { a.pure = pure.has(a.l) || pure.has(a.r); const x = (home.get(a.l) || [0])[0], y = (home.get(a.r) || [0])[0]; a.clean = x !== y && (q.cleanZ.includes(x) || q.cleanZ.includes(y)); if (a.pure || a.clean) for (const j of [a.A, a.B]) if (j) j.hold = true; }
     const sig = (feel === 'soft' ? 0.13 : feel === 'classic' ? 0.1 : 0.07) * q.rad, steps = Math.round(Math.min(160, 2 * sig * sig + 6));
     for (let t = 0; t < steps; t++) {
-      for (const a of inner) { const p = a.p, m = p.length; if (a.loop) { const c = p.slice(0, -1), L = c.length, z = c.map((v, i) => { const x = c[(i - 1 + L) % L], y = c[(i + 1) % L]; return [v[0] * 0.5 + (x[0] + y[0]) * 0.25, v[1] * 0.5 + (x[1] + y[1]) * 0.25]; }); a.p = [...z, z[0]]; continue; } let pv = p[0]; for (let i = 1; i < m - 1; i++) { const c = p[i], nx = p[i + 1], v = [c[0] * 0.5 + (pv[0] + nx[0]) * 0.25, c[1] * 0.5 + (pv[1] + nx[1]) * 0.25]; pv = c; p[i] = v; } }
-      if (t < steps * 0.6) for (const j of J.values()) { if (j.rim != null || j.arcs.length < 3) continue; let x = 0, y = 0, c = 0; for (const [a, e] of j.arcs) { const v = a.p[e ? Math.max(0, a.p.length - 4) : Math.min(3, a.p.length - 1)]; x += v[0]; y += v[1]; c++; } j.p = [j.p[0] * 0.6 + 0.4 * x / c, j.p[1] * 0.6 + 0.4 * y / c]; for (const [a, e] of j.arcs) a.p[e ? a.p.length - 1 : 0] = j.p; }
+      for (const a of inner) { if ((a.pure || a.clean) && t >= 5) continue; const p = a.p, m = p.length; if (a.loop) { const c = p.slice(0, -1), L = c.length, z = c.map((v, i) => { const x = c[(i - 1 + L) % L], y = c[(i + 1) % L]; return [v[0] * 0.5 + (x[0] + y[0]) * 0.25, v[1] * 0.5 + (x[1] + y[1]) * 0.25]; }); a.p = [...z, z[0]]; continue; } let pv = p[0]; for (let i = 1; i < m - 1; i++) { const c = p[i], nx = p[i + 1], v = [c[0] * 0.5 + (pv[0] + nx[0]) * 0.25, c[1] * 0.5 + (pv[1] + nx[1]) * 0.25]; pv = c; p[i] = v; } }
+      if (t < steps * 0.6) for (const j of J.values()) { if (j.rim != null || j.hold || j.arcs.length < 3) continue; let x = 0, y = 0, c = 0; for (const [a, e] of j.arcs) { const v = a.p[e ? Math.max(0, a.p.length - 4) : Math.min(3, a.p.length - 1)]; x += v[0]; y += v[1]; c++; } j.p = [j.p[0] * 0.6 + 0.4 * x / c, j.p[1] * 0.6 + 0.4 * y / c]; for (const [a, e] of j.arcs) a.p[e ? a.p.length - 1 : 0] = j.p; }
     }
-    const fine = u * 0.006; for (const a of inner) { a.s = a.p; a.p = a.loop ? loopCut(a.s, feel === 'facet' ? u * 0.1 : fine) : rdp(a.s, feel === 'facet' ? u * 0.13 : feel === 'classic' ? fine * 1.5 : fine); }
+    const fine = u * 0.006; for (const a of inner) { a.s = a.p; a.p = a.loop ? loopCut(a.s, feel === 'facet' && !a.pure && !a.clean ? u * 0.1 : fine) : rdp(a.s, a.pure || a.clean ? fine : feel === 'facet' ? u * 0.13 : feel === 'classic' ? fine * 1.5 : fine); }
     function loopCut(p, tol) { const m = Math.floor(p.length / 2); return [...rdp(p.slice(0, m + 1), tol).slice(0, -1), ...rdp(p.slice(m), tol)]; }
     for (const a of arcs) if (a.rim) { if (a.loop) { a.p = [...poly, poly[0]]; continue; } const run = lenOf(a.p); a.p = (a.l === 0) === ccw ? rimRun(a.A.rim, a.B.rim) : rimRun(a.B.rim, a.A.rim).reverse(); if (lenOf(a.p) > run * 1.5 + per * 0.3) a.p = [a.A.p, a.B.p]; }
 
@@ -212,9 +228,10 @@
     const segIx = (c, s) => { let i = 1; while (i < c.length - 1 && c[i] < s) i++; return i; };
     fill(); for (const a of inner) { a.cum = [0]; for (let i = 1; i < a.p.length; i++) a.cum.push(a.cum[i - 1] + dist(a.p[i - 1], a.p[i])); a.L = a.cum[a.cum.length - 1]; a.keys = []; }
     const base = u * 0.125, attempt = (a, from, to, sizes, spots) => { const first = rand() < 0.5 ? 1 : -1, lean = (rand() - 0.5) * 1.3, floor = base * 0.42, cap = Math.min(base, 0.17 * Math.sqrt(Math.min(size.get(a.l), size.get(a.r))), a.L * 0.2); for (const z of sizes) if (cap * z >= floor) for (const f of spots) for (const sg of [first, -first]) for (const ln of [lean, 0]) if (tryKey(a, from + (to - from) * f, cap * z, sg, ln)) return true; return false; };
-    for (const a of inner.slice().sort((x, y) => y.L - x.L)) { const m = Math.max(1, Math.round(a.L / (u * 1.15))); for (let i = 0; i < m; i++) attempt(a, a.L * i / m, a.L * (i + 1) / m, [1, 0.85, 0.7], [0.5, 0.4, 0.6, 0.3, 0.7, 0.22, 0.78]); }
+    for (const a of inner) if (a.pure) { const [k, o2] = pure.has(a.l) ? [a.l, a.r] : [a.r, a.l]; locks.set(k, 1); if (pure.has(o2)) locks.set(o2, 1); par.set(root(k), root(o2)); }
+    for (const a of inner.slice().sort((x, y) => y.L - x.L)) { if (a.pure || a.clean) continue; const m = Math.max(1, Math.round(a.L / (u * 1.15))); for (let i = 0; i < m; i++) attempt(a, a.L * i / m, a.L * (i + 1) / m, [1, 0.85, 0.7], [0.5, 0.4, 0.6, 0.3, 0.7, 0.22, 0.78]); }
     const FINE = Array.from({ length: 25 }, (_, i) => 0.5 + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 0.038);
-    for (const a of inner) if (!a.keys.length && (!locks.get(a.l) || !locks.get(a.r) || root(a.l) !== root(a.r))) attempt(a, 0, a.L, [1, 0.85, 0.7, 0.58, 0.48], FINE);
+    for (const a of inner) if (!a.pure && !a.keys.length && (!locks.get(a.l) || !locks.get(a.r) || root(a.l) !== root(a.r))) attempt(a, 0, a.L, [1, 0.85, 0.7, 0.58, 0.48], FINE);
     for (const a of inner) if (a.loop) { const isl = [...locks.keys()].find(l => (l === a.l || l === a.r) && arcs.filter(z => z.l === l || z.r === l).length === 1); if (isl && !locks.get(isl)) locks.set(isl, 1); }
     for (const a of inner) { if (!a.keys.length) { a.f = a.p; continue; } const c = a.cum, ks = a.keys.sort((x, y) => x[0] - y[0]), out = []; let i = 0; for (const [s0, s1, pts] of ks) { while (i < a.p.length && c[i] < s0 - 1e-9) out.push(a.p[i++]); out.push(...pts); while (i < a.p.length && c[i] <= s1 + 1e-9) i++; } while (i < a.p.length) out.push(a.p[i++]); a.f = out; }
     for (const a of arcs) if (a.rim) a.f = a.p;
@@ -227,11 +244,11 @@
       for (const a of mine) { if (used.has(a)) continue; if (a.loop) { used.add(a); rings.push(a.f.slice(0, -1)); continue; } const ring = []; let cur = a, end, go = a.r === l; const start = go ? a.A : a.B; for (let g = 0; g < mine.length + 2; g++) { used.add(cur); const f = go ? cur.f : cur.f.slice().reverse(); for (let i = 0; i < f.length - 1; i++) ring.push(f[i]); end = go ? cur.B : cur.A; if (end === start) break; const nx = mine.find(z => !used.has(z) && !z.loop && (z.r === l ? z.A : z.B) === end); if (!nx) { broken.push(l); break; } cur = nx; go = cur.r === l; } rings.push(ring); }
       rings.sort((x, y) => Math.abs(area(y)) - Math.abs(area(x))); const pts = rings[0].filter((p, i, a) => dist(p, a[(i + 1) % a.length]) > 1e-7), m = mean.get(l); let A = 0, X = 0, Y = 0; for (let i = 0; i < pts.length; i++) { const p = pts[i], z = pts[(i + 1) % pts.length], c = p[0] * z[1] - z[0] * p[1]; A += c; X += (p[0] + z[0]) * c; Y += (p[1] + z[1]) * c; }
       let strip = 1e9, ang = 0; for (let t = 0; t < 24; t++) { const b = t * Math.PI / 24, s = Math.sin(b), c = Math.cos(b); let lo = 1e9, hi = -1e9; for (const p of pts) { const v = p[0] * s + p[1] * c; if (v < lo) lo = v; if (v > hi) hi = v; } if (hi - lo < strip) { strip = hi - lo; ang = b; } }
-      pieces.push({ id: ++id, pts, holes: rings.length > 1 ? rings.slice(1) : undefined, c: [X / (3 * A), Y / (3 * A)], strip, ang, locks: locks.get(l), lab: [m[0] / m[3], m[1] / m[3], m[2] / m[3]], group: root(l) });
+      pieces.push({ id: ++id, key: pure.has(l), pts, holes: rings.length > 1 ? rings.slice(1) : undefined, c: [X / (3 * A), Y / (3 * A)], strip, ang, locks: locks.get(l), lab: [m[0] / m[3], m[1] / m[3], m[2] / m[3]], group: root(l) });
     }
-    // Wood or ink by tone: stretch the photo's lights and darks over the colours on hand, with a nudge from hue.
+    // Wood or ink by tone: stretch the photo's lights and darks over the colors on hand, with a nudge from hue.
     const woods = o.woods, used = woods.map(() => 0), wl = toLab(Uint8Array.from(woods.flatMap(c => [1, 3, 5].map(i => parseInt(c.color.slice(i, i + 2), 16)).concat(255))), woods.length, 1), byL = woods.map((_, i) => i).sort((a, b) => wl[0][a] - wl[0][b]), kc = o.colors | 0, allow = kc >= 1 && kc < woods.length ? Array.from({ length: kc }, (_, i) => byL[Math.round(i * (woods.length - 1) / Math.max(1, kc - 1))]) : byL;
-    const Ls = pieces.map(p => p.lab[0]).sort((a, b) => a - b), at = z => Ls[Math.round((Ls.length - 1) * z)]; for (const p of pieces) { const rk = Ls.indexOf(p.lab[0]) / Math.max(1, Ls.length - 1), st = Math.min(1, Math.max(0, (p.lab[0] - at(0.04)) / (at(0.96) - at(0.04) || 1))), t = 0.55 * st + 0.45 * rk; let b = allow[0], bs = 1e9; allow.forEach((wi, i) => { const d = Math.abs(t - (i + 0.5) / allow.length) * 1.0 + (allow.length > 2 ? 1.1 * Math.hypot(wl[1][wi] - p.lab[1], wl[2][wi] - p.lab[2]) : 0); if (d < bs) { bs = d; b = wi; } }); p.wood = b; used[b]++; }
+    const Ls = pieces.map(p => p.lab[0]).sort((a, b) => a - b), at = z => Ls[Math.round((Ls.length - 1) * z)]; for (const p of pieces) { const rk = Ls.indexOf(p.lab[0]) / Math.max(1, Ls.length - 1), st = Math.min(1, Math.max(0, (p.lab[0] - at(0.04)) / (at(0.96) - at(0.04) || 1))), t = 0.55 * st + 0.45 * rk; let b = allow[0], bs = 1e9; allow.forEach((wi, i) => { const d = o.exact ? Math.hypot(wl[0][wi] - p.lab[0], wl[1][wi] - p.lab[1], wl[2][wi] - p.lab[2]) : Math.abs(t - (i + 0.5) / allow.length) * 1.0 + (allow.length > 2 ? 1.1 * Math.hypot(wl[1][wi] - p.lab[1], wl[2][wi] - p.lab[2]) : 0); if (d < bs) { bs = d; b = wi; } }); p.wood = b; used[b]++; }
     const sw = o.scrapW || 999; for (const p of pieces) p.tooWide = p.strip > sw + 0.01;
     return { style: 'feel', photo: true, kind: 'photo', W: o.W, H: o.H, poly, pieces, woods, marks: [], focals: [], seeds: [], round: !!o.round, lines: inner.map(a => a.f), broken: broken.length,
       stats: { neck: neck === 9 ? base * 2 * NECK : neck, whimsy: 0, count: pieces.length, tooWide: pieces.filter(p => p.tooWide).length, loose: pieces.filter(p => !p.locks).length, groups: new Set(pieces.map(p => p.group)).size, maxStrip: Math.max(...pieces.map(p => p.strip)), used } };
@@ -266,6 +283,6 @@
     const inv = Uint8Array.from(out, v => v ? 0 : 1), hc = comps(inv, w, h), rim = new Set(); for (let x = 0; x < w; x++) { rim.add(hc.id[x]); rim.add(hc.id[n - 1 - x]); } for (let y = 0; y < h; y++) { rim.add(hc.id[y * w]); rim.add(hc.id[y * w + w - 1]); } for (let i = 0; i < n; i++) if (hc.id[i] >= 0 && !rim.has(hc.id[i]) && hc.list[hc.id[i]].n < n * 0.01) out[i] = 1;
     return out;
   }
-  const api = { read, build, snap, comps, blur };
+  const api = { read, blend, rings, build, snap, comps, blur };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.PhotoCut = api;
 })(typeof self !== 'undefined' ? self : this);

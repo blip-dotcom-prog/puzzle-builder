@@ -88,6 +88,7 @@ header h1{font:400 clamp(34px,6.4vw,54px)/1 var(--display);margin:0;letter-spaci
 .side{display:grid;gap:16px;scroll-margin-top:12px}
 .panel{display:none;gap:16px;grid-template-columns:minmax(0,1fr)}
 body[data-step="1"] .p1,body[data-step="2"] .p2,body[data-step="3"] .p3,body[data-step="4"] .p4{display:grid}
+.placing #steps4,.placing #tools,.placing #views,.placing #stats,.placing #warn,.placing #nextrow,.placing #notes,.placing .p1>*:not(#explace){display:none!important}#exline{fill:#ffd166;fill-opacity:.35;stroke:#ffd166;stroke-width:.06;stroke-linejoin:round;paint-order:stroke}#ex-say{margin:0;font:600 23px/1.15 var(--hand)}
 .card{background:var(--card);border:2px solid var(--ink);border-radius:20px 14px 22px 13px/14px 22px 13px 20px;padding:16px;display:grid;gap:12px}
 h2,h3{font:400 25px/1.05 var(--display);margin:0}h3{font-size:21px;margin-top:6px}
 .hint{margin:0;color:var(--soft);font-size:16px}
@@ -103,10 +104,10 @@ h2,h3{font:400 25px/1.05 var(--display);margin:0}h3{font-size:21px;margin-top:6p
 #nextrow .btn{justify-self:start}
 </style>
 <nav id="steps4" aria-label="Steps">
-  <button type="button" data-go="1"><svg viewBox="0 0 40 40" aria-hidden="true"><path class="i1" d="M34.0 20.0L33.6 23.4L32.4 26.5L30.5 29.3L28.0 31.5L25.0 33.1L21.7 33.9L18.3 33.9L15.0 33.1L12.0 31.5L9.5 29.3L7.6 26.5L6.4 23.4L6.0 20.0L6.4 16.6L7.6 13.5L9.5 10.7L12.0 8.5L15.0 6.9L18.3 6.1L21.7 6.1L25.0 6.9L28.0 8.5L30.5 10.7L32.4 13.5L33.6 16.6L34.0 20.0Z"/><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M33.0 19.9L32.7 23.4L31.5 26.6L29.7 29.5L27.3 31.8L24.4 33.4L21.2 34.3L18.0 34.4L14.8 33.7L11.9 32.2L9.6 30.0L7.8 27.3L6.7 24.2L6.4 20.9L6.9 17.6L8.2 14.4L10.2 11.7L12.9 9.5L15.9 7.9L19.3 7.1L22.7 7.1L26.0 7.8L29.0 9.4L31.5 11.6L33.4 14.3L34.6 17.4L35.0 20.7L35.0 20.7" stroke-width="2.6"/><path d="M34.2 20.0L33.7 23.2L32.5 26.2L30.5 28.8L27.9 30.9L24.8 32.3L21.5 33.0L18.0 32.8L14.7 31.9L11.6 30.2L9.0 27.9L7.0 25.0L5.8 21.8L5.3 18.4L5.7 15.0L6.9 11.8L8.9 9.1L11.5 6.9L14.5 5.3L17.9 4.6L21.4 4.7L24.8 5.6L27.9 7.3L30.6 9.7L32.7 12.6L34.1 15.9L34.7 19.4L34.7 19.4" stroke-width="1.17" opacity=".55"/></g></svg><span>Picture</span></button>
+  <button type="button" data-go="1"><svg viewBox="0 0 40 40" aria-hidden="true"><path class="i1" d="M34.0 20.0L33.6 23.4L32.4 26.5L30.5 29.3L28.0 31.5L25.0 33.1L21.7 33.9L18.3 33.9L15.0 33.1L12.0 31.5L9.5 29.3L7.6 26.5L6.4 23.4L6.0 20.0L6.4 16.6L7.6 13.5L9.5 10.7L12.0 8.5L15.0 6.9L18.3 6.1L21.7 6.1L25.0 6.9L28.0 8.5L30.5 10.7L32.4 13.5L33.6 16.6L34.0 20.0Z"/><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M33.0 19.9L32.7 23.4L31.5 26.6L29.7 29.5L27.3 31.8L24.4 33.4L21.2 34.3L18.0 34.4L14.8 33.7L11.9 32.2L9.6 30.0L7.8 27.3L6.7 24.2L6.4 20.9L6.9 17.6L8.2 14.4L10.2 11.7L12.9 9.5L15.9 7.9L19.3 7.1L22.7 7.1L26.0 7.8L29.0 9.4L31.5 11.6L33.4 14.3L34.6 17.4L35.0 20.7L35.0 20.7" stroke-width="2.6"/><path d="M34.2 20.0L33.7 23.2L32.5 26.2L30.5 28.8L27.9 30.9L24.8 32.3L21.5 33.0L18.0 32.8L14.7 31.9L11.6 30.2L9.0 27.9L7.0 25.0L5.8 21.8L5.3 18.4L5.7 15.0L6.9 11.8L8.9 9.1L11.5 6.9L14.5 5.3L17.9 4.6L21.4 4.7L24.8 5.6L27.9 7.3L30.6 9.7L32.7 12.6L34.1 15.9L34.7 19.4L34.7 19.4" stroke-width="1.17" opacity=".55"/></g></svg><span>Style</span></button>
   <button type="button" data-go="2"><svg viewBox="0 0 40 40" aria-hidden="true"><path class="i2" d="M20.0 5.0L36.0 34.0L4.0 34.0Z"/><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M20.0 3.9L22.6 8.8L25.3 13.7L28.0 18.6L30.8 23.6L33.5 28.6L36.2 33.5L30.8 33.7L25.5 33.9L20.2 34.0L14.8 34.2L9.4 34.3L4.0 34.5L6.5 29.8L9.1 25.1L11.7 20.4L14.2 15.6L16.8 10.9L19.4 6.1" stroke-width="2.6"/><path d="M18.6 4.6L21.4 9.1L24.2 13.6L27.1 18.2L30.0 22.8L32.9 27.5L35.8 32.3L30.7 32.4L25.6 32.5L20.5 32.8L15.4 33.1L10.3 33.4L5.2 33.8L8.0 29.4L10.8 25.0L13.6 20.5L16.4 16.0L19.1 11.4L21.8 6.7" stroke-width="1.17" opacity=".55"/></g></svg><span>Pieces</span></button>
-  <button type="button" data-go="3"><svg viewBox="0 0 40 40" aria-hidden="true"><path class="i3" d="M6.0 6.0L34.0 7.0L33.0 34.0L7.0 33.0Z"/><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6.0 5.3L11.6 5.4L17.2 5.5L22.8 5.7L28.4 5.9L34.0 6.2L33.8 11.7L33.6 17.3L33.4 22.8L33.2 28.4L33.0 34.0L27.8 33.9L22.6 33.9L17.4 33.8L12.2 33.6L7.0 33.5L6.7 28.1L6.5 22.7L6.3 17.2L6.1 11.8L6.0 6.3" stroke-width="2.6"/><path d="M5.4 5.9L10.8 6.2L16.2 6.6L21.7 7.0L27.1 7.3L32.6 7.6L32.3 13.1L32.0 18.6L31.8 24.0L31.6 29.4L31.4 34.8L26.2 34.6L21.1 34.3L16.0 34.1L10.9 33.8L5.8 33.5L5.7 28.0L5.7 22.5L5.7 17.0L5.7 11.6L5.6 6.1" stroke-width="1.17" opacity=".55"/></g></svg><span>Wood</span></button>
-  <button type="button" data-go="4"><svg viewBox="0 0 40 40" aria-hidden="true"><path class="i4" d="M5.0 30.0L5.0 30.0L5.1 28.2L5.4 26.4L6.0 24.7L6.7 23.0L7.7 21.5L8.8 20.1L10.1 18.8L11.5 17.7L13.0 16.7L14.7 16.0L16.4 15.4L18.2 15.1L20.0 15.0L21.8 15.1L23.6 15.4L25.3 16.0L27.0 16.7L28.5 17.7L29.9 18.8L31.2 20.1L32.3 21.5L33.3 23.0L34.0 24.7L34.6 26.4L34.9 28.2L35.0 30.0L35.0 30.0Z"/><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M5.7 29.7L5.7 29.7L5.8 27.9L6.1 26.0L6.6 24.3L7.3 22.6L8.2 21.0L9.3 19.5L10.6 18.2L11.9 17.1L13.5 16.1L15.1 15.3L16.8 14.8L18.5 14.4L20.3 14.3L22.1 14.4L23.8 14.7L25.5 15.2L27.2 15.9L28.7 16.9L30.1 18.0L31.3 19.3L32.4 20.7L33.3 22.2L34.0 23.9L34.6 25.6L34.9 27.4L35.0 29.2L35.0 29.2L29.9 29.3L24.9 29.3L19.9 29.4L14.9 29.5L9.9 29.6L4.9 29.7" stroke-width="2.6"/><path d="M6.0 31.7L6.0 31.7L6.1 29.9L6.5 28.1L7.0 26.4L7.7 24.7L8.6 23.1L9.7 21.6L11.0 20.3L12.4 19.1L13.9 18.1L15.5 17.3L17.2 16.7L18.9 16.3L20.6 16.1L22.4 16.1L24.1 16.3L25.8 16.8L27.4 17.4L28.9 18.2L30.2 19.2L31.4 20.4L32.5 21.7L33.4 23.2L34.0 24.7L34.5 26.3L34.7 28.0L34.8 29.7L34.8 29.7L29.6 29.4L24.4 29.1L19.2 28.8L14.0 28.6L8.8 28.4L3.7 28.3" stroke-width="1.17" opacity=".55"/></g></svg><span>Cut</span></button>
+  <button type="button" data-go="3"><svg viewBox="0 0 40 40" aria-hidden="true"><path class="i4" d="M5.0 30.0L5.0 30.0L5.1 28.2L5.4 26.4L6.0 24.7L6.7 23.0L7.7 21.5L8.8 20.1L10.1 18.8L11.5 17.7L13.0 16.7L14.7 16.0L16.4 15.4L18.2 15.1L20.0 15.0L21.8 15.1L23.6 15.4L25.3 16.0L27.0 16.7L28.5 17.7L29.9 18.8L31.2 20.1L32.3 21.5L33.3 23.0L34.0 24.7L34.6 26.4L34.9 28.2L35.0 30.0L35.0 30.0Z"/><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M5.7 29.7L5.7 29.7L5.8 27.9L6.1 26.0L6.6 24.3L7.3 22.6L8.2 21.0L9.3 19.5L10.6 18.2L11.9 17.1L13.5 16.1L15.1 15.3L16.8 14.8L18.5 14.4L20.3 14.3L22.1 14.4L23.8 14.7L25.5 15.2L27.2 15.9L28.7 16.9L30.1 18.0L31.3 19.3L32.4 20.7L33.3 22.2L34.0 23.9L34.6 25.6L34.9 27.4L35.0 29.2L35.0 29.2L29.9 29.3L24.9 29.3L19.9 29.4L14.9 29.5L9.9 29.6L4.9 29.7" stroke-width="2.6"/><path d="M6.0 31.7L6.0 31.7L6.1 29.9L6.5 28.1L7.0 26.4L7.7 24.7L8.6 23.1L9.7 21.6L11.0 20.3L12.4 19.1L13.9 18.1L15.5 17.3L17.2 16.7L18.9 16.3L20.6 16.1L22.4 16.1L24.1 16.3L25.8 16.8L27.4 17.4L28.9 18.2L30.2 19.2L31.4 20.4L32.5 21.7L33.4 23.2L34.0 24.7L34.5 26.3L34.7 28.0L34.8 29.7L34.8 29.7L29.6 29.4L24.4 29.1L19.2 28.8L14.0 28.6L8.8 28.4L3.7 28.3" stroke-width="1.17" opacity=".55"/></g></svg><span>Cut</span></button>
+  <button type="button" data-go="4"><svg viewBox="0 0 40 40" aria-hidden="true"><path class="i3" d="M6.0 6.0L34.0 7.0L33.0 34.0L7.0 33.0Z"/><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6.0 5.3L11.6 5.4L17.2 5.5L22.8 5.7L28.4 5.9L34.0 6.2L33.8 11.7L33.6 17.3L33.4 22.8L33.2 28.4L33.0 34.0L27.8 33.9L22.6 33.9L17.4 33.8L12.2 33.6L7.0 33.5L6.7 28.1L6.5 22.7L6.3 17.2L6.1 11.8L6.0 6.3" stroke-width="2.6"/><path d="M5.4 5.9L10.8 6.2L16.2 6.6L21.7 7.0L27.1 7.3L32.6 7.6L32.3 13.1L32.0 18.6L31.8 24.0L31.6 29.4L31.4 34.8L26.2 34.6L21.1 34.3L16.0 34.1L10.9 33.8L5.8 33.5L5.7 28.0L5.7 22.5L5.7 17.0L5.7 11.6L5.6 6.1" stroke-width="1.17" opacity=".55"/></g></svg><span>Tonal</span></button>
 </nav>
 
 <style>
@@ -131,7 +132,7 @@ h2,h3{font:400 25px/1.05 var(--display);margin:0}h3{font-size:21px;margin-top:6p
 .empty #addrow .btn{width:100%;padding:26px 14px;text-align:center;font:400 26px/1 var(--display);border-style:dashed}
 #mat.crop{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}#mat.crop:active{cursor:grabbing}#mat.paint{cursor:crosshair}#mat.busy svg{opacity:.72;transition:opacity .15s}
 #pzline{fill:none;stroke-width:.34;stroke-linecap:round;stroke-linejoin:round;stroke-opacity:.65}#pzline.yes{stroke:#ffd166}#pzline.no{stroke:#ee6fa8}
-#things{list-style:none;margin:0;padding:0;display:grid;gap:14px}#things:empty{display:none}#things li{display:grid;grid-template-columns:60px minmax(0,1fr);gap:12px;align-items:start}#things canvas{width:60px;height:60px;border-radius:10px;border:2px solid var(--ink)}#things b{display:block;margin-bottom:6px;font-weight:600}#ph-say{margin:0;font:600 23px/1.15 var(--hand)}
+#things,.exlist{list-style:none;margin:0;padding:0;display:grid;gap:14px}#things:empty,.exlist:empty{display:none}#things li,.exlist li{display:grid;grid-template-columns:60px minmax(0,1fr);gap:12px;align-items:start}#things canvas,.exlist canvas{width:60px;height:60px;border-radius:10px;border:2px solid var(--ink)}#things b,.exlist b{display:block;margin-bottom:6px;font-weight:600}#ph-say{margin:0;font:600 23px/1.15 var(--hand)}
 @media (max-width:879px){#mat.paint svg{max-height:58vh}}
 .push{display:grid;gap:12px}.push label,.field label{display:flex;justify-content:space-between;gap:12px;font-weight:500}
 .field{display:grid;gap:4px}.field output{font-variant-numeric:tabular-nums;color:var(--soft)}
@@ -148,16 +149,15 @@ summary{cursor:pointer;font:400 21px/1.2 var(--display);padding:8px 0}details>.s
 #kept .chip{display:flex;gap:10px;align-items:center}#kept .chip span{color:var(--soft);font-size:20px;line-height:1;padding:4px}
 </style>
 <div class="panel p1">
-<div class="tabs" role="group" aria-label="Where the picture comes from">
-  <button type="button" id="tab-photo" aria-pressed="true">A photo</button>
-  <button type="button" id="tab-feel" aria-pressed="false">A feeling</button>
+<div class="tabs" role="group" aria-label="How to start" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+  <button type="button" id="tab-feel" aria-pressed="true">Make my own</button>
   <button type="button" id="tab-pick" aria-pressed="false">Ready-made</button>
 </div>
 <section class="card" id="photocard">
-  <h2>Cut it from a photo</h2>
+  <h2>Add a photo</h2>
   <p class="hint" id="phnote"></p>
   <div id="tray"></div>
-  <div class="row" id="addrow"><label class="btn filebtn">Add photos<input type="file" id="printpic" accept="image/*" multiple></label></div>
+  <div class="row" id="addrow"><label class="btn filebtn">Choose photos<input type="file" id="printpic" accept="image/*" multiple></label><button class="btn" id="nophoto" type="button" hidden>No photo</button></div>
   <div id="phpaint" class="stack" hidden>
     <p id="ph-say" role="status"></p>
     <div class="row"><button class="btn" id="ph-add" type="button">Part of it</button><button class="btn" id="ph-cut" type="button">Not this</button><button class="btn go" id="ph-done" type="button">Done</button></div>
@@ -175,8 +175,9 @@ summary{cursor:pointer;font:400 21px/1.2 var(--display);padding:8px 0}details>.s
     </div>
   </div>
 </section>
+<section class="card" id="inkbox"><h2>Colors</h2><div class="chips" id="inks"></div><p class="hint" id="inknote"></p></section>
 <section class="card" id="compose">
-  <h2>Start from a word</h2>
+  <h2>Set the feeling</h2>
   <div class="chips" id="words"></div>
   <div id="minebox" hidden><p class="hint" style="margin-bottom:6px">Your words. Each one is the average of the pictures you gave it.</p><div class="chips" id="minewords"></div></div>
   <p class="hint" id="wordnote"></p>
@@ -191,14 +192,26 @@ summary{cursor:pointer;font:400 21px/1.2 var(--display);padding:8px 0}details>.s
   <h2>Push it</h2>
   <div id="volbox" class="field"><label for="vol"><span>Quiet idea</span><span>Big feeling</span></label><input type="range" id="vol" min="0" max="1" step="0.05"></div>
   <div class="push" id="push"></div>
-  <div class="row"><button class="btn" id="unpush" type="button">Centre the sliders</button></div>
+  <div class="row"><button class="btn" id="unpush" type="button">Center the sliders</button></div>
   <details id="fine"><summary>Fine dials</summary><div class="push" id="dials"></div></details>
 </section>
 <section class="card" id="hidecard">
-  <h2>Hide something in it</h2>
-  <p class="hint">A figure is cut into the picture, and you find it as you build.</p>
-  <div class="chips" id="hidden"></div>
-  <div class="field" id="showbox" hidden><label for="show"><span>Whisper</span><span>Easy to find</span></label><input type="range" id="show" min="0" max="1" step="0.5"></div>
+  <h2>Add a hidden image</h2>
+  <p class="hint" id="hidenote"></p>
+  <ul class="exlist" id="hidelist"></ul>
+  <div class="row"><label class="btn filebtn">Upload an image<input type="file" id="hidepic" accept="image/*"></label></div>
+</section>
+<section class="card" id="keycard">
+  <h2>Add a custom key piece</h2>
+  <p class="hint" id="keynote"></p>
+  <ul class="exlist" id="keylist"></ul>
+  <div class="row"><label class="btn filebtn">Upload a shape<input type="file" id="keypic" accept="image/*"></label></div>
+</section>
+<section class="card" id="explace" hidden>
+  <p id="ex-say">Drag it where you want it on the mat. Pinch to resize or turn it.</p>
+  <div class="field"><label for="exsize"><span>Size</span></label><input type="range" id="exsize" min="0.08" max="1.2" step="0.01"></div>
+  <div class="field"><label for="exturn"><span>Turn</span></label><input type="range" id="exturn" min="-180" max="180" step="1"></div>
+  <div class="row"><button class="btn go" id="exdone" type="button">Done</button></div>
 </section>
 <section class="card" id="compose2">
   <details><summary>Start from great work</summary><div class="stack">
@@ -217,7 +230,6 @@ summary{cursor:pointer;font:400 21px/1.2 var(--display);padding:8px 0}details>.s
   <h3>I and It</h3><div class="chips" id="iit"></div>
   <div class="field" id="balbox" hidden><label for="bal"><span>Balance</span><output id="bal-out"></output></label><input type="range" id="bal" min="0.2" max="0.8" step="0.02"></div>
   <h3>Voices</h3><div class="chips" id="voice"></div>
-  <h3>Telluride series</h3><div class="chips" id="telluride"></div>
   <h2>Style</h2><div class="chips" id="styles"></div>
 </section>
 <section class="card" id="keptbox" hidden>
@@ -232,7 +244,7 @@ summary{cursor:pointer;font:400 21px/1.2 var(--display);padding:8px 0}details>.s
   <h2>How it's cut</h2>
   <div class="chips" id="phfeel"></div>
   <div class="push">
-    <div><label for="phfollow"><span>Ignore the picture</span><span>Hug its edges</span></label><input type="range" id="phfollow" min="0" max="1" step="0.05"></div>
+    <div><label for="phfollow"><span>Follow the photo</span><span>Follow the feeling</span></label><input type="range" id="phfollow" min="0" max="1" step="0.05"></div>
     <div><label for="phflow"><span>Even pieces</span><span>Long and goofy</span></label><input type="range" id="phflow" min="0" max="1" step="0.05"></div>
     <div><label for="phvary"><span>All one size</span><span>Small where it's busy</span></label><input type="range" id="phvary" min="0" max="1" step="0.05"></div>
   </div>
@@ -240,13 +252,13 @@ summary{cursor:pointer;font:400 21px/1.2 var(--display);padding:8px 0}details>.s
 <section class="card">
   <h2>How many pieces</h2>
   <div class="chips" id="counts"></div>
-  <div class="field"><label for="n"><span>Or slide to</span><output id="n-out"></output></label><input type="range" id="n" min="5" max="300" step="1"></div>
-  <div class="row"><button class="btn" id="prof" type="button" aria-pressed="false">Professor mode</button></div>
+  <div class="field"><label for="n"><span>Or any number, 5 to 300</span></label><input class="num-in" type="number" id="n-in" min="5" max="300" step="1" inputmode="numeric" aria-label="Number of pieces"><input type="range" id="n" min="5" max="300" step="1"></div>
 </section>
 <section class="card">
   <h2>How big</h2>
   <div class="chips" id="sizes"></div>
-  <div class="field"><label for="w"><span>Longest side</span><output id="w-out"></output></label><input type="range" id="w" min="4" max="24" step="0.5"></div>
+  <div class="two"><div class="field"><label for="w-in">Length (in)</label><input class="num-in" type="number" id="w-in" min="2" max="48" step="0.25" inputmode="decimal"></div><div class="field"><label for="h-in">Height (in)</label><input class="num-in" type="number" id="h-in" min="2" max="48" step="0.25" inputmode="decimal"></div></div>
+  <p class="hint" id="sizenote" role="status"></p>
   <div class="chips" id="fits"></div>
   <p class="hint" id="fitnote"></p>
 </section>
@@ -262,33 +274,21 @@ summary{cursor:pointer;font:400 21px/1.2 var(--display);padding:8px 0}details>.s
 .wood input[type=text]{flex:1;min-width:0;border:2px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--paper);font-size:17px}
 .wood button{border:0;background:none;font-size:24px;line-height:1;cursor:pointer;color:var(--soft);padding:8px}
 .wood small{color:var(--soft);font-variant-numeric:tabular-nums;flex:none;min-width:2.5em;text-align:right}
-#shot{max-width:100%;border-radius:10px;cursor:crosshair;touch-action:manipulation}
 </style>
-<div class="panel p3">
+<div class="panel p4">
 <section class="card">
-  <h2>What it's made of</h2>
-  <div class="chips" id="colors"></div>
-  <div id="inkbox" class="stack"><h3>Printed on top</h3><div class="chips" id="inks"></div><p class="hint" id="inknote"></p></div>
-  <div id="phinkbox" class="stack" hidden><h3>Under the ink</h3><div class="chips" id="phink"></div><p class="hint" id="phinknote"></p></div>
+  <h2>Tonal puzzle, no image</h2>
+  <p class="hint">Each piece is one flat color, so you can paint or stain the wood instead of printing on it. You get a cut file for each color.</p>
+  <div class="tabs" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button type="button" id="tonal-off">Off, I'm printing</button><button type="button" id="tonal-on">Make it tonal</button></div>
 </section>
 <section class="card" id="woodcard">
-  <h2>Your woods</h2>
+  <h2>Colors</h2>
+  <div class="chips" id="paints"></div>
+  <h3>How many</h3>
+  <div class="chips" id="colors"></div>
+  <h3>Your own</h3>
   <div id="woods"></div>
-  <div class="row">
-    <label class="btn filebtn">Measure from a photo<input type="file" id="photo" accept="image/*"></label>
-    <button class="btn" id="addwood" type="button">Add a colour</button>
-    <button class="btn" id="addstain" type="button">Add a stained wood</button>
-  </div>
-  <div id="shot-tools" class="stack" hidden>
-    <div class="row">
-      <button class="chip" id="m-measure" type="button" aria-pressed="true">Measure scraps</button>
-      <button class="chip" id="m-colour" type="button" aria-pressed="false">Colours only</button>
-      <button class="chip" id="m-reset" type="button">Start over</button>
-    </div>
-    <div class="field"><label for="rulerlen">Ruler length between your two taps (in)</label><input class="num-in" type="number" id="rulerlen" min="1" max="48" step="0.5" value="6" inputmode="decimal"></div>
-  </div>
-  <p class="hint" id="shot-hint" hidden></p>
-  <canvas id="shot" hidden></canvas>
+  <div class="row"><button class="btn" id="addwood" type="button">Add a color</button><button class="btn" id="ownwoods" type="button" hidden>Bring back my colors</button></div>
 </section>
 </div>
 
@@ -304,32 +304,35 @@ summary{cursor:pointer;font:400 21px/1.2 var(--display);padding:8px 0}details>.s
 #saves{display:grid;gap:8px}#saves .btn{width:100%;text-align:center}#saves .go{font:400 25px/1.1 var(--display);padding:13px}
 #status{margin:0;font-weight:500;min-height:1.4em}
 </style>
-<div class="panel p4">
+<div class="panel p3">
 <section class="card">
   <h2>Save your files</h2>
   <div id="saves">
     <button class="btn go" id="save" type="button">Save cut file</button>
     <button class="btn go" id="saveprint" type="button">Save print file</button>
     <button class="btn" id="saveframe" type="button">Save frame file</button>
-    <button class="btn" id="fit" type="button">Save 2-piece fit test</button>
   </div>
   <p id="status" role="status"></p>
-  <div class="two" id="kerfbox">
-    <div class="field"><label for="scrap"><span>Scrap width</span><output id="scrap-out"></output></label><input type="range" id="scrap" min="2" max="3.5" step="0.25"></div>
-    <div class="field"><label for="kerf">Laser kerf (mm)</label><input class="num-in" type="number" id="kerf" min="0" max="0.5" step="0.01" inputmode="decimal"></div>
-  </div>
-  <p class="hint" id="cutnote">Cut the fit test first. If the key is loose, raise the kerf a little. If it won't go in, lower it. Each wood in the build plan has its own file too, so you can cut and stain one colour at a time. Every line in the files is a cut: no text, no numbers, no guides. The frame file holds the frame board, a backer and a clear front, top to bottom.</p>
+  <div id="phinkbox" class="stack" hidden><h3>Under the ink</h3><div class="chips" id="phink"></div><p class="hint" id="phinknote"></p></div>
+  <p class="hint" id="cutnote"></p>
 </section>
 <section class="card">
+  <h2>Kerf test</h2>
+  <p class="hint">Kerf is the width your laser burns away. Cut this small test on the wood you'll use. It has six pairs, marked with one to six holes, and a little four-piece square.</p>
+  <div class="row"><button class="btn go" id="kerftest" type="button">Save kerf test</button></div>
+  <h3>Which pair fits best?</h3>
+  <div class="chips" id="kerfs"></div>
+  <p class="hint" id="kerfnote"></p>
+</section>
+<section class="card" id="plancard">
   <h2>Build plan</h2>
   <p id="tonehint" hidden></p>
   <ul id="plan"></ul>
   <ol id="steps">
-    <li>Cut the 2-piece fit test and set the kerf.</li>
-    <li>Open the cut file in your laser software. Pieces are grouped by wood, top to bottom in the order listed above.</li>
-    <li>With the laser's camera, drag each group, or single pieces, onto the right scrap. Then cut.</li>
-    <li>Sand the edges lightly. Stain any stained pieces before they touch the others.</li>
-    <li>Oil everything, let it cure, then build it in the frame.</li>
+    <li>Cut the kerf test and tap the pair that fits.</li>
+    <li>Save the file for each color and cut it from its own board.</li>
+    <li>Sand lightly, then paint or stain the pieces while they're apart.</li>
+    <li>Let them dry, then build it.</li>
   </ol>
 </section>
 </div>
@@ -338,14 +341,15 @@ summary{cursor:pointer;font:400 21px/1.2 var(--display);padding:8px 0}details>.s
 </div>
 </div>
 
-<script src="clip.js?v=20261228b"></script>
-<script src="feel.js?v=20261228b"></script>
-<script src="engine.js?v=20261228b"></script>
-<script src="photo.js?v=20261228b"></script>
-<script src="photo-ui.js?v=20261228b"></script>
+<script src="clip.js?v=20261228c"></script>
+<script src="feel.js?v=20261228c"></script>
+<script src="engine.js?v=20261228c"></script>
+<script src="photo.js?v=20261228c"></script>
+<script src="extras.js?v=20261228c"></script>
+<script src="photo-ui.js?v=20261228c"></script>
 <script>
 const E = PuzzleEngine, F = FeelLanguage, KEY = 'scrap-puzzle-v1', $ = id => document.getElementById(id);
-const DEF = { subject: 'tree', style: 'picasso', n: 14, W: 9, seed: 7, scrapW: 3.5, kerf: 0.15, why: false, apart: false, frame: false, kept: [], v: 2, ink: 'jam', colors: 1, balance: 0.38, prof: false, shape: 'rect', hidden: '', show: 0.5, vol: 0.4, fit: 'scale', trad: '', root: null, mode: 'feel', from: { type: 'word', key: 'courage' }, base: F.WORDS.courage.d, push: {}, mine: [],
+const DEF = { subject: 'tree', style: 'picasso', n: 14, W: 9, seed: 7, scrapW: 3.5, kerf: 0.15, why: false, apart: false, frame: false, kept: [], ownWoods: [], extras: [], ratio: 0, v: 2, ink: 'jam', colors: 1, balance: 0.38, prof: false, shape: 'rect', hidden: '', show: 0.5, vol: 0.4, fit: 'scale', trad: '', root: null, mode: 'feel', from: { type: 'word', key: 'courage' }, base: F.WORDS.courage.d, push: {}, mine: [],
   woods: [{ name: 'Maple', color: '#e8d3a9' }, { name: 'Cherry', color: '#b5693b' }, { name: 'Walnut', color: '#5c3d2a' }, { name: 'Oak', color: '#c9a66b' }, { name: 'Padauk', color: '#a6402a' }] };
 let st, res, dl = null;
 
@@ -360,102 +364,97 @@ const cleanFrom = f => {
   return { type: 'pic' };
 };
 const look = k => ({ shape: E.SHAPES[k.shape] ? k.shape : 'rect', hidden: E.HIDDEN[k.hidden] ? k.hidden : '', trad: F.TRADITIONS[k.trad] ? k.trad : '', show: [0, 0.5, 1].includes(+k.show) ? +k.show : 0.5, ...(k.shape === 'photo' ? { ar: +k.ar >= 0.4 && +k.ar <= 2.5 ? +k.ar : 1.5 } : {}) });
+const cleanRatio = r => +r >= 0.25 && +r <= 4 ? +r : 0, cleanExtras = x => (Array.isArray(x) ? x : []).map(cleanExtra).filter(Boolean).slice(0, 8);
 const cleanKept = k => {
   const num = (v, d, lo, hi) => { v = Number(v); return isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d; };
-  const o = { id: String(k.id || rid()).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40) || rid(), synced: !!k.synced, seed: Math.round(num(k.seed, 7, 0, 1e6)), ...([0, 1, 2, 3, 4].includes(k.colors) ? { colors: k.colors, ink: k.ink === 'bare' || E.INKS[k.ink] ? k.ink : 'primary' } : {}), n: Math.round(num(k.n, 14, 5, 300)), W: num(k.W, 9, 4, 24), ...look(k), fit: ['scale', 'more'].includes(k.fit) ? k.fit : 'fixed', vol: num(k.vol, 0, 0, 1) };
+  const o = { id: String(k.id || rid()).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40) || rid(), synced: !!k.synced, seed: Math.round(num(k.seed, 7, 0, 1e6)), ...([0, 1, 2, 3, 4].includes(k.colors) ? { colors: k.colors, ink: k.ink === 'bare' || E.INKS[k.ink] ? k.ink : 'primary' } : {}), n: Math.round(num(k.n, 14, 5, 300)), W: num(k.W, 9, 2, 48), ratio: cleanRatio(k.ratio), extras: cleanExtras(k.extras), ...look(k), fit: ['scale', 'more'].includes(k.fit) ? k.fit : 'fixed', vol: num(k.vol, 0, 0, 1) };
   if (k.mode === 'feel') return { ...o, mode: 'feel', from: cleanFrom(k.from), base: F.clean(k.base), root: F.clean(k.root || k.base), push: cleanPush(k.push) };
   if (E.SUBJECTS[k.subject] && k.subject !== 'test' && k.subject !== 'composed' && E.STYLES[k.style] && k.style !== 'feel') return { ...o, mode: 'pick', subject: k.subject, style: k.style };
   return null;
 };
 const cleanMine = m => { const word = String((m || {}).word || '').trim().slice(0, 24); if (!word || !m.raw || !isFinite(m.raw.curve)) return null; const raw = {}; for (const k of [...F.KEYS, 'angle', 'x', 'y']) raw[k] = Number(m.raw[k]) || 0; return { id: String(m.id || rid()).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40) || rid(), synced: !!m.synced, word, raw }; };
+const AWAY = k => k === 'mountain' || (E.SUBJECTS[k] || {}).series === 'telluride'; // not good enough yet, so they're off the shelf. Old keeps still open.
 function norm(s) {
   const num = (v, d, lo, hi) => { v = Number(v); return isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d; };
   const woods = (Array.isArray(s.woods) ? s.woods : []).filter(w => w && /^#[0-9a-fA-F]{6}$/.test(w.color)).slice(0, 12).map(w => { const o = { name: String(w.name || 'Wood').slice(0, 30), color: w.color }; if (w.w > 0 && w.len > 0 && isFinite(w.w) && isFinite(w.len)) { o.w = +w.w; o.len = +w.len; } return o; });
-  return { subject: E.SUBJECTS[s.subject] && s.subject !== 'test' && s.subject !== 'composed' ? s.subject : 'tree', style: E.STYLES[s.style] && s.style !== 'feel' ? s.style : 'picasso',
-    n: Math.round(num(s.n, 14, 5, 300)), W: num(s.W, 9, 4, 24), seed: Math.round(num(s.seed, 7, 0, 1e6)), scrapW: num(s.scrapW, 3.5, 2, 3.5), kerf: num(s.kerf, 0.15, 0, 0.5),
-    why: !!s.why, apart: !!s.apart, frame: !!s.frame, v: 2, ink: s.ink === 'bare' || E.INKS[s.ink] ? s.ink : 'jam', colors: s.v === 2 && [0, 1, 2, 3, 4].includes(+s.colors) ? +s.colors : 1, balance: num(s.balance, 0.38, 0.2, 0.8), prof: !!s.prof,
-    ...look(s), fit: ['scale', 'more', 'fixed'].includes(s.fit) ? s.fit : 'scale', vol: num(s.vol, 0.4, 0, 1),
-    mode: s.mode === 'pick' ? 'pick' : 'feel', src: s.src === 'art' ? 'art' : 'photo', photo: String(s.photo || '').slice(0, 40), wasPic: !!s.wasPic, from: cleanFrom(s.from), base: F.clean(s.base), root: F.clean(s.root || s.base), push: cleanPush(s.push), mine: (Array.isArray(s.mine) ? s.mine : []).map(cleanMine).filter(Boolean).slice(0, 200),
+  return { ownWoods: Array.isArray(s.ownWoods) ? s.ownWoods.filter(w => w && /^#[0-9a-fA-F]{6}$/.test(w.color)).slice(0, 12).map(w => ({ name: String(w.name || 'Color').slice(0, 30), color: w.color })) : [], extras: cleanExtras(s.extras), ratio: cleanRatio(s.ratio), subject: !AWAY(s.subject) && E.SUBJECTS[s.subject] && s.subject !== 'test' && s.subject !== 'composed' ? s.subject : 'tree', style: E.STYLES[s.style] && s.style !== 'feel' ? s.style : 'picasso',
+    n: Math.round(num(s.n, 14, 5, 300)), W: num(s.W, 9, 2, 48), seed: Math.round(num(s.seed, 7, 0, 1e6)), scrapW: num(s.scrapW, 3.5, 2, 3.5), kerf: num(s.kerf, 0.15, 0, 0.5),
+    why: !!s.why, apart: !!s.apart, frame: !!s.frame, v: 2, ink: s.ink === 'bare' || E.INKS[s.ink] ? s.ink : 'jam', colors: s.v === 2 && [0, 1, 2, 3, 4].includes(+s.colors) ? +s.colors : 1, balance: num(s.balance, 0.38, 0.2, 0.8), prof: false,
+    ...look(s), hidden: '', fit: ['scale', 'more', 'fixed'].includes(s.fit) ? s.fit : 'scale', vol: num(s.vol, 0.4, 0, 1),
+    mode: s.mode === 'pick' ? 'pick' : 'feel', src: s.src === 'art' ? 'art' : 'photo', photo: String(s.photo || '').slice(0, 40), from: cleanFrom(s.from), base: F.clean(s.base), root: F.clean(s.root || s.base), push: cleanPush(s.push), mine: (Array.isArray(s.mine) ? s.mine : []).map(cleanMine).filter(Boolean).slice(0, 200),
     kept: (Array.isArray(s.kept) ? s.kept : []).filter(Boolean).map(cleanKept).filter(Boolean).slice(0, 60), woods: woods.length ? woods : DEF.woods.map(w => ({ ...w })) };
 }
 function keep() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
 
 const dials = () => F.commit(F.push(st.base, st.push), st.vol);
-const args = () => (E.setAspect(st.ar), { subject: st.mode === 'feel' ? 'composed' : st.subject, style: st.mode === 'feel' ? 'feel' : st.style, dials: st.mode === 'feel' ? dials() : null, N: st.n, W: st.W, ...(st.fit === 'fixed' ? {} : { size: st.W, fit: st.fit }), shape: st.shape, trad: st.mode === 'feel' ? st.trad : '', hidden: st.mode === 'feel' ? st.hidden : '', show: st.show, seed: st.seed, ...(st.colors === 1 ? { woods: (E.INKS[st.ink] || E.INKS.woods).colors.map(color => ({ name: 'Ink', color })), scrapW: 999, colors: 0 } : { woods: st.woods, scrapW: st.scrapW, colors: st.colors }), balance: st.balance, prof: st.prof });
+// The outline to use, stretched to the length and height typed in. A rectangle of any proportion is the 'photo' outline.
+const useShape = () => { for (const k of Object.keys(E.SHAPES)) E.stretch(k, k === st.shape ? st.ratio : 0); const own = st.ratio && ['rect', 'photo'].includes(st.shape); E.setAspect(own ? st.ratio : st.ar); return own ? 'photo' : st.shape; };
+const args = () => ({ subject: st.mode === 'feel' ? 'composed' : st.subject, style: st.mode === 'feel' ? 'feel' : st.style, dials: st.mode === 'feel' ? dials() : null, N: st.n, W: st.W, ...(st.fit === 'fixed' ? {} : { size: st.W, fit: st.fit }), shape: useShape(), trad: st.mode === 'feel' ? st.trad : '', hidden: st.mode === 'feel' ? st.hidden : '', show: st.show, seed: st.seed, ...(st.colors === 1 ? { woods: (E.INKS[st.ink] || E.INKS.woods).colors.map(color => ({ name: 'Ink', color })), scrapW: 999, colors: 0 } : { woods: st.woods, scrapW: 999, colors: st.colors }), balance: st.balance, prof: false });
 const workName = k => { const w = F.WORKS.find(x => x.key === k); return w ? `${w.artist}, ${w.title}` : ''; };
 function fromName(f) { return f.type === 'word' ? F.WORDS[f.key].name : f.type === 'art' ? f.keys.map(k => F.WORKS.find(w => w.key === k).artist).join(' × ') : f.type === 'mine' ? f.word : f.type === 'keeps' ? 'My keeps' : 'Your picture'; }
 const slug = t => t.normalize('NFD').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase() || 'puzzle';
-const label = () => phSrc() ? 'photo-' + (photos.indexOf(pic) + 1) + (st.shape === 'photo' ? '' : '-' + st.shape) + '-' + st.W + 'in' : st.mode === 'feel' ? slug(fromName(st.from)) + (st.trad ? '-' + st.trad : '') + (st.shape === 'rect' ? '' : '-' + st.shape) + '-' + st.W + 'in' : `${st.subject}-${st.style}`;
+const label = () => phSrc() ? 'photo-' + (photos.indexOf(pic) + 1) + '-' + slug(fromName(st.from)) + (st.shape === 'photo' ? '' : '-' + st.shape) + '-' + st.W + 'in' : st.mode === 'feel' ? slug(fromName(st.from)) + (st.trad ? '-' + st.trad : '') + (st.shape === 'rect' ? '' : '-' + st.shape) + '-' + st.W + 'in' : `${st.subject}-${st.style}`;
 let queued = false;
 let later = 0;
 const drawSoon = () => { if (st.n > 70 || (st.fit === 'more' && st.W > 12)) { clearTimeout(later); later = setTimeout(draw, 130); return; } if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; draw(); }); };
 const boardColor = () => st.woods.reduce((a, b) => E.lum(b.color) > E.lum(a.color) ? b : a).color;
 function draw(now) {
-  const ph = phSrc(), got = ph ? phResult(now === true) : E.generate(args());
+  const ph = phSrc(), cutter = ph || artSrc(), got = cutter ? phResult(now === true) : E.generate(args());
   $('mat').classList.toggle('busy', !got);
-  if (!got) { if (!res) res = E.generate(args()); if (!res.photo) $('stats').textContent = 'Cutting your photo…'; phUI(); return; }
+  if (!got) { if (!res) res = E.generate(args()); if (!res.photo) $('stats').textContent = 'Cutting…'; phUI(); return; }
   res = got;
-  $('mat').innerHTML = E.renderPreview(res, { why: st.why && !phPaint, apart: st.apart, frame: st.frame, ...(st.colors === 1 && st.ink === 'bare' ? { board: boardColor() } : photoOn() ? { image: pic.url, at: phAt(), lines: phPaint ? 'off' : phLines, wood: phWood ? boardColor() : '' } : {}) });
-  const board = st.colors === 1; phUI(); phOverlay();
+  $('mat').innerHTML = E.renderPreview(res, { why: st.why && !phPaint, apart: st.apart, frame: st.frame, ...(st.colors === 1 && st.ink === 'bare' ? { board: boardColor() } : photoOn() ? { image: pic.url, at: phAt(), lines: phPaint ? 'off' : phLines, wood: phWood ? boardColor() : '' } : st.colors === 1 && artSrc() && art ? { image: art.url, at: [0, 0, 1, 1], lines: phLines } : {}) });
+  const board = st.colors === 1; phUI(); phOverlay(); exUI();
   const s = res.stats;
   const inch = v => (Math.ceil(v * 10) / 10).toFixed(1).replace('.0', '');
   const dim = v => String(Math.round(v * 10) / 10);
-  $('stats').textContent = board ? `${s.count} pieces, ${dim(res.W)} × ${dim(res.H)} in, each about ${Math.sqrt(res.W * res.H / s.count).toFixed(1)} in.` : `${s.count} pieces, ${dim(res.W)} × ${dim(res.H)} in. The biggest needs a strip ${(Math.ceil(s.maxStrip * 10) / 10).toFixed(1)} in wide.`;
+  $('stats').textContent = board ? `${s.count} pieces, ${dim(res.W)} × ${dim(res.H)} in, each about ${Math.sqrt(res.W * res.H / s.count).toFixed(1)} in.` : `${s.count} pieces, ${dim(res.W)} × ${dim(res.H)} in, ${s.used.filter(Boolean).length} colors.`;
   const w = [];
-  if (s.tooWide) w.push(`${s.tooWide} piece${s.tooWide > 1 ? 's are' : ' is'} wider than your ${st.scrapW} in scraps (dashed red). ${st.fit === 'more' ? 'Add pieces or shrink the puzzle.' : 'Choose More pieces, or shrink the puzzle.'}`);
   if (s.neck < 0.07) w.push(`The thinnest key is ${s.neck.toFixed(2)} in across and could snap. Use fewer pieces, or make it ${Math.ceil(st.W * 0.08 / s.neck)} in or bigger.`);
   if (s.loose) w.push(`${s.loose} small piece${s.loose > 1 ? 's have' : ' has'} no key because they are too small for one. A wider puzzle or fewer pieces fixes it.`);
-  if (!board && st.woods.length < 3) w.push('With fewer than three woods, some neighbours will match.');
   $('warn').hidden = !w.length; $('warn').textContent = w.join(' ');
-  const feel = !ph && st.mode === 'feel', sty = ph ? { why: PHWHY, rule: 'Cut from what\'s in it' } : feel ? E.feelStyle(dials()) : E.STYLES[st.style];
-  const tab = st.src === 'photo' ? 'photo' : st.mode; for (const t of ['photo', 'feel', 'pick']) $('tab-' + t).setAttribute('aria-pressed', t === tab); $('photocard').hidden = tab !== 'photo'; $('compose').hidden = $('compose2').hidden = $('pushcard').hidden = $('hidecard').hidden = tab !== 'feel'; $('prof').hidden = $('keepit').hidden = ph; st.photo = pic ? pic.id : st.photo || ''; st.wasPic = pic ? photoOn() : !!st.wasPic;
-  lookUI(feel || ph); $('pickbox').hidden = tab !== 'pick';
-  if (feel) feelUI();
-  $('mode').textContent = ph ? 'Your photo' : feel ? 'What the dials are doing' : sty.name + ' mode'; $('rule').textContent = ph ? sty.rule : feel ? fromName(st.from) + tradName(st.trad) + (Object.keys(st.push).length ? ', pushed' : '') : sty.rule;
+  const feel = !ph && st.mode === 'feel', sty = ph ? { why: PHWHY, rule: fromName(st.from) + tradName(st.trad) + ', on your photo' } : feel ? E.feelStyle(dials()) : E.STYLES[st.style];
+  const tab = st.mode, own = tab === 'feel'; for (const t of ['feel', 'pick']) $('tab-' + t).setAttribute('aria-pressed', t === tab); for (const id of ['photocard', 'compose', 'compose2', 'pushcard', 'hidecard', 'keycard']) $(id).hidden = !own; $('keepit').hidden = ph; st.photo = pic ? pic.id : st.photo || '';
+  lookUI(own); $('pickbox').hidden = tab !== 'pick';
+  if (own) feelUI();
+  $('mode').textContent = ph ? 'Photo and feeling together' : feel ? 'What the dials are doing' : sty.name + ' mode'; $('rule').textContent = ph ? sty.rule : feel ? fromName(st.from) + tradName(st.trad) + (Object.keys(st.push).length ? ', pushed' : '') : sty.rule;
   const rows = E.layout(res, { kerf: st.kerf / 25.4, lens: st.woods.map(w => w.len) }), lums = st.woods.map(w => E.lum(w.color)), lo = Math.min(...lums), hi = Math.max(...lums);
   $('plan').replaceChildren(...st.woods.map((w, i) => {
     const mine = rows.filter(r => r.wood === i); if (!mine.length) return null;
     const li = document.createElement('li'), sw = document.createElement('i'), box = document.createElement('div'), b = document.createElement('b'), sp = document.createElement('span');
     sw.style.background = w.color;
-    const role = st.woods.length > 1 && lums[i] === hi ? 'lightest: goes where the light is' : st.woods.length > 1 && lums[i] === lo ? 'darkest: sky, shadow, depth' : 'mid tone';
+    const role = st.woods.length > 1 && lums[i] === hi ? 'lightest' : st.woods.length > 1 && lums[i] === lo ? 'darkest' : 'in between';
     b.textContent = `${w.name} (${role})`;
     const up = n => (Math.ceil(n * 10) / 10).toFixed(1);
-    sp.textContent = `${s.used[i]} piece${s.used[i] > 1 ? 's' : ''} from ${mine.length} strip${mine.length > 1 ? 's' : ''}: ` + mine.map(r => `${up(r.h)} × ${up(r.w)} in`).join(', ') + '.';
-    if (w.len > 0) {
-      const tallest = Math.max(...mine.map(r => r.h)), room = Math.floor((w.w + 0.14) / (tallest + 0.14)), long = mine.every(r => r.w <= w.len + 0.01);
-      sp.textContent += ` Your scrap is ${w.w.toFixed(1)} × ${w.len.toFixed(1)} in: ` + (tallest > w.w + 0.01 ? 'too narrow for the biggest piece. Add pieces or shrink the puzzle.' : !long ? 'too short for the longest piece.' : mine.length <= room ? 'enough.' : `room for ${room} of the ${mine.length} strips. Use a second scrap or fewer pieces.`);
-    }
-    const sv = Object.assign(document.createElement('button'), { className: 'chip', type: 'button', textContent: 'Save this wood\'s file' });
+    sp.textContent = `${s.used[i]} piece${s.used[i] > 1 ? 's' : ''} from a board at least ${up(mine.reduce((t, r) => t + r.h + 0.25, 0.35))} × ${up(Math.max(...mine.map(r => r.w)) + 0.6)} in.`;
+    const sv = Object.assign(document.createElement('button'), { className: 'chip', type: 'button', textContent: 'Save this color\'s file' });
     sv.style.marginTop = '6px';
     sv.onclick = () => saveSVG(`${label()}-${(w.name.replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'wood')}.svg`, E.cutSVG(res, { kerf: st.kerf / 25.4, lens: st.woods.map(x => x.len), only: i }));
     box.append(b, sp, sv); li.append(sw, box); return li;
   }).filter(Boolean));
-  $('woodcard').hidden = $('kerfbox').hidden = $('fit').hidden = board; $('inkbox').hidden = !board; $('saveprint').hidden = !board || st.ink === 'bare' || (st.ink === 'pic' && !pic);
+  $('woodcard').hidden = $('plancard').hidden = board; $('tonal-off').setAttribute('aria-pressed', board); $('tonal-on').setAttribute('aria-pressed', !board); $('inkbox').hidden = !board || ph; $('saveprint').hidden = !board || (!ph && st.ink === 'bare');
+  for (const b of $('kerfs').children) b.setAttribute('aria-pressed', Math.abs(+b.dataset.v - st.kerf) < 0.001); $('kerfnote').textContent = board ? `A printed puzzle is cut once per line, so its pieces always sit one laser line apart. The four-piece square shows how that feels. The pair you pick sets the fit for frames and tonal puzzles (now ${st.kerf} mm).` : `Your color files are grown for a kerf of ${st.kerf} mm.`;
   for (const b of $('inks').children) b.setAttribute('aria-pressed', b.dataset.v === st.ink); for (const b of $('counts').children) b.setAttribute('aria-pressed', +b.dataset.v === st.n);
-  $('inknote').textContent = st.ink === 'bare' ? 'Just the wood and the cut lines.' : st.ink === 'pic' ? 'Your photo is printed on the board, then the puzzle is cut through it.' : ph ? 'Each piece takes the nearest of these colours to its part of the photo.' : 'The art is printed on the board, then the puzzle is cut through it.';
-  if (board) {
-    const li = document.createElement('li'), sw = document.createElement('i'), box = document.createElement('div'), b = document.createElement('b'), sp = document.createElement('span'); sw.style.background = boardColor();
-    b.textContent = 'One board'; sp.textContent = `At least ${inch(res.W + 0.5)} × ${inch(res.H + 0.5)} in, any wood. That leaves a quarter inch all round.`; box.append(b, sp); li.append(sw, box); $('plan').replaceChildren(li);
-  }
-  $('steps').replaceChildren(...(board ? [...(st.ink === 'bare' ? [] : ['Sand the board smooth and print the print file at 100% size.']), 'Line the cut file up with the board using the laser\'s camera. It moves as one group.', 'Cut. Inside lines go first and the outline goes last, so nothing shifts.', st.ink === 'bare' ? 'Sand lightly and oil.' : 'Test on an offcut first, to see how the ink takes the laser.'] : STEPS).map(t => Object.assign(document.createElement('li'), { textContent: t })));
-  $('cutnote').textContent = board ? 'Each line is cut once, with no text or guides. The laser\'s own line width leaves a little play between pieces, the way a normal jigsaw has.' + (st.ink === 'bare' ? '' : ' The print file runs an eighth of an inch past the edge, so small misalignment won\'t show.') : CUTNOTE;
+  $('inknote').textContent = st.ink === 'bare' ? 'Just the wood and the cut lines.' : 'Printed on the board, then the puzzle is cut through it.';
+  const printed = ph || st.ink !== 'bare';
+  $('cutnote').textContent = board ? `Use a board at least ${inch(res.W + 0.5)} × ${inch(res.H + 0.5)} in. ` + (printed ? 'Print first at 100% size, line up the cut with your laser\'s camera, then cut. The print runs an eighth of an inch past the edge.' : 'Line up the cut with your laser\'s camera, then cut.') : 'The cut file holds every color, grouped. The build plan below has a file for each one.';
   const flat = !board && hi - lo < 0.35;
   $('tonehint').hidden = !flat;
-  $('tonehint').textContent = flat ? 'Your woods are close in tone, so the picture will read faintly. Add a stained wood to get light against dark.' : '';
-  $('whylist').replaceChildren(...[ph ? '' : feel ? (F.TRADITIONS[st.trad] || {}).note : E.SUBJECTS[st.subject].note, ...sty.why, ...(st.prof && !ph ? [s.whimsy ? `Professor mode: one small shape is inlaid ${s.whimsy} time${s.whimsy > 1 ? 's' : ''}, each 0.62 the size of the last. The biggest (ringed) sits nearest the golden point. Save it for last.` : 'Professor mode: no piece here is big enough to hold an inlay. Try fewer pieces or a wider puzzle.', 'Busy parts get busier and calm parts calmer, so the build has a slow start, a dense middle and a quick finish.'] : [])].filter(Boolean).map(t => Object.assign(document.createElement('li'), { textContent: t })));
+  $('tonehint').textContent = flat ? 'Your colors are close in tone, so the picture will read faintly. Add a darker or lighter one.' : '';
+  $('whylist').replaceChildren(...[ph ? '' : feel ? (F.TRADITIONS[st.trad] || {}).note : E.SUBJECTS[st.subject].note, ...sty.why].filter(Boolean).map(t => Object.assign(document.createElement('li'), { textContent: t })));
   $('notes').hidden = !st.why || !!phPaint;
   document.querySelectorAll('#woods small').forEach((el, i) => el.textContent = '×' + (s.used[i] || 0));
-  $('why').setAttribute('aria-pressed', st.why); $('apart').setAttribute('aria-pressed', st.apart); $('prof').setAttribute('aria-pressed', st.prof);
+  $('why').setAttribute('aria-pressed', st.why); $('apart').setAttribute('aria-pressed', st.apart);
   const isI = tab === 'pick' && E.SUBJECTS[st.subject].series === 'iit'; $('balbox').hidden = !isI; $('bal-out').textContent = Math.round(st.balance * 100) + '% I, ' + Math.round((1 - st.balance) * 100) + '% It'; $('frame').setAttribute('aria-pressed', st.frame);
-  $('n-out').textContent = st.n; $('w-out').textContent = st.W + ' in'; $('scrap-out').textContent = st.scrapW + ' in';
+  for (const [id, v] of [['n-in', st.n], ['w-in', Math.round(res.W * 100) / 100], ['h-in', Math.round(res.H * 100) / 100]]) if (document.activeElement !== $(id)) $(id).value = v; $('n').value = st.n;
   for (const b of $('colors').children) b.setAttribute('aria-pressed', +b.dataset.v === st.colors);
-  for (const [box, key] of [['subjects', 'subject'], ['feel', 'subject'], ['iit', 'subject'], ['voice', 'subject'], ['telluride', 'subject'], ['styles', 'style']]) for (const b of $(box).children) b.setAttribute('aria-pressed', b.dataset.v === st[key]);
+  for (const [box, key] of [['subjects', 'subject'], ['feel', 'subject'], ['iit', 'subject'], ['voice', 'subject'], ['styles', 'style']]) for (const b of $(box).children) b.setAttribute('aria-pressed', b.dataset.v === st[key]);
   keep();
 }
 
 function chips(box, map, key, series) {
   for (const [v, o] of Object.entries(map)) {
-    if (v === 'test' || v === 'composed' || v === 'feel' || (key === 'subject' && (o.series || '') !== (series || ''))) continue;
+    if (v === 'test' || v === 'composed' || v === 'feel' || (key === 'subject' && ((o.series || '') !== (series || '') || AWAY(v)))) continue;
     const b = Object.assign(document.createElement('button'), { className: 'chip', type: 'button', textContent: o.name });
     b.dataset.v = v; b.onclick = () => { st[key] = v; if (key === 'subject' && o.pair) st.style = o.pair; draw(); }; $(box).append(b);
   }
@@ -468,43 +467,47 @@ function keptRows() {
     const x = Object.assign(document.createElement('span'), { textContent: '×', title: 'Remove' });
     x.onclick = e => { e.stopPropagation(); st.kept = st.kept.filter(q => q.id !== k.id); store.drop('keeps', k); keptRows(); feelChips(); keep(); };
     b.append(x);
-    b.onclick = () => { st.src = 'art'; Object.assign(st, k.mode === 'feel' ? { mode: 'feel', from: k.from, base: { ...k.base }, root: { ...k.root }, push: { ...k.push } } : { mode: 'pick', subject: k.subject, style: k.style }, { seed: k.seed, n: k.n, W: k.W, shape: k.shape, hidden: k.hidden, trad: k.trad, show: k.show, fit: k.fit, vol: k.vol, ...(k.colors == null ? {} : { colors: k.colors, ink: k.ink }), ...(k.shape === 'photo' ? { ar: k.ar } : {}), ...(photoOn() ? { colors: 1, ink: 'pic' } : {}) }); $('n').value = st.n; $('w').value = st.W; feelChips(); draw(); };
+    b.onclick = () => { st.src = 'art'; st.ratio = k.ratio; st.extras = cleanExtras(k.extras); Object.assign(st, k.mode === 'feel' ? { mode: 'feel', from: k.from, base: { ...k.base }, root: { ...k.root }, push: { ...k.push } } : { mode: 'pick', subject: k.subject, style: k.style }, { seed: k.seed, n: k.n, W: k.W, shape: k.shape, hidden: k.hidden, trad: k.trad, show: k.show, fit: k.fit, vol: k.vol, ...(k.colors == null ? {} : { colors: k.colors, ink: k.ink }), ...(k.shape === 'photo' ? { ar: k.ar } : {}) }); exRows(); feelChips(); draw(); };
     return b;
   }));
 }
 
-const STEP = ['', 'Picture', 'Pieces', 'Wood', 'Cut']; let step = 1;
+const STEP = ['', 'Style', 'Pieces', 'Cut', 'Tonal']; let step = 1;
 function goStep(n, move) {
   step = n; document.body.dataset.step = n; for (const b of document.querySelectorAll('#steps4 button')) { if (+b.dataset.go === n) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); }
-  $('nextrow').hidden = n > 3; $('next').textContent = n < 4 ? 'Next: ' + STEP[n + 1].toLowerCase() : '';
+  $('nextrow').hidden = n === 3; $('next').textContent = 'Next: ' + STEP[n === 4 ? 3 : n + 1 > 3 ? 3 : n + 1].toLowerCase();
   if (move && innerWidth < 880) scrollBy(0, $('side').getBoundingClientRect().top - $('mat').getBoundingClientRect().height - 6);
 }
-const PHWHY = ['The cuts run where colours change, so the edges you build along are the picture\'s own.', 'Long pieces follow the way the picture flows: water, fur, a ridge.', 'Try Two woods, or Wood tones, in the Wood step, to build the photo out of wood alone.'];
-const STEPS = [...document.querySelectorAll('#steps li')].map(l => l.textContent), CUTNOTE = document.getElementById('cutnote').textContent;
+const PHWHY = ['The cuts run where colors change, so the edges you build along are the picture\'s own.', 'Long pieces follow the way the picture flows: water, fur, a ridge.', 'Slide between the photo and the feeling in Pieces to change which one leads.'];
 const SIZES = [[4, 'Coaster'], [6, 'Small'], [9, 'Medium'], [12, 'Large'], [18, 'Wall'], [24, 'Big wall']];
 function lookUI(feel) {
   const press = (id, v) => { for (const b of $(id).children) b.setAttribute('aria-pressed', b.dataset.v === String(v)); };
-  $('shapebox').hidden = !(feel || E.SUBJECTS[st.subject].regions); press('shapes', st.shape); press('hidden', st.hidden); press('sizes', st.W); press('fits', st.fit);
-  $('showbox').hidden = !st.hidden; $('show').value = st.show; $('vol').value = st.vol; if (document.activeElement !== $('w')) $('w').value = st.W;
+  $('shapebox').hidden = !(feel || E.SUBJECTS[st.subject].regions); press('shapes', st.shape); press('sizes', st.W); $('h-in').disabled = $('w-in').disabled = false; press('fits', st.fit);
+  $('vol').value = st.vol;
   $('fitnote').textContent = st.fit === 'more' ? st.W > 9 ? 'Pieces stay the same size, so a bigger puzzle gets more of them.' : 'Adds pieces above 9 in. At this size the pieces scale, so the keys stay strong.' : st.fit === 'scale' ? 'The same puzzle, larger or smaller. Pieces and keys grow with it.' : 'Kept from before sizes could scale. Tap either one to switch.';
 }
 function lookChips() {
   const add = (id, list, fn) => $(id).append(...list.map(([v, t]) => { const b = Object.assign(document.createElement('button'), { className: 'chip', type: 'button', textContent: t }); b.dataset.v = v; b.onclick = () => { fn(v); draw(); }; return b; }));
-  add('shapes', Object.entries(E.SHAPES).map(([k, s]) => [k, s.name]), v => { st.shape = v; if (v === 'photo' && photoOn()) phAspect(); });
-  add('hidden', [['', 'Nothing'], ...Object.entries(E.HIDDEN)], v => { st.hidden = v; });
-  add('sizes', SIZES.map(([v, t]) => [v, `${t}, ${v} in`]), v => { st.W = v; $('w').value = v; });
+  add('shapes', Object.entries(E.SHAPES).map(([k, s]) => [k, s.name]), v => { st.shape = v; if (v === 'photo' && phSrc()) { st.ratio = 0; phAspect(); } });
+  add('sizes', SIZES.map(([v, t]) => [v, `${t}, ${v} in`]), v => { st.W = v; });
   add('fits', [['scale', 'Scale the pieces'], ['more', 'More pieces']], v => { st.fit = v; });
   add('counts', [12, 24, 50, 100, 200].map(v => [v, String(v)]), v => { st.n = v; $('n').value = v; });
   const chipOf = (v, t, cols) => { const b = Object.assign(document.createElement('button'), { className: 'chip ink', type: 'button' }); b.dataset.v = v; if (cols) b.append(...cols.map(c => { const i = document.createElement('i'); i.style.background = c; return i; })); b.append(t); return b; };
   const bare = chipOf('bare', 'Bare wood'); bare.onclick = () => { st.ink = 'bare'; draw(); };
-  $('inks').append(...Object.entries(E.INKS).map(([k, v]) => { const b = chipOf(k, v.name, v.colors); b.onclick = () => { st.ink = k; draw(); }; return b; }), bare, Object.assign(chipOf('pic', 'My photo'), { onclick: () => { st.ink = 'pic'; draw(); } }));
-  $('show').oninput = e => { st.show = +e.target.value; draw(); };
-  $('vol').oninput = e => { st.vol = +e.target.value; drawSoon(); };
+  $('inks').append(...Object.entries(E.INKS).map(([k, v]) => { const b = chipOf(k, v.name, v.colors); b.onclick = () => { st.ink = k; draw(); }; return b; }), bare);
+  $('vol').oninput = e => { st.vol = +e.target.value; phFeel(); drawSoon(); };
+  $('paints').append(...Object.entries(E.INKS).map(([k, v]) => { const b = chipOf(k, v.name, v.colors); b.onclick = () => { if (!Object.values(E.INKS).some(q => q.colors.includes(st.woods[0].color) && st.woods[0].name.startsWith('Color'))) st.ownWoods = st.woods.map(w => ({ ...w })); st.woods = [...new Set(v.colors)].map((color, i) => ({ name: 'Color ' + (i + 1), color })); woodRows(); draw(); }; return b; }));
+  add('kerfs', E.KERFS.map((k, i) => [k, `${i + 1} hole${i ? 's' : ''}`]), v => { st.kerf = v; });
+  // Length and height: type either one. The outline stretches to fit. Ready-mades with their own outline keep their proportions.
+  const sized = (id, other) => { $(id).onchange = () => { const v = Math.min(48, Math.max(2, parseFloat($(id).value) || 0)); if (!parseFloat($(id).value)) { $(id).value = Math.round((id === 'w-in' ? res.W : res.H) * 100) / 100; return; } let w = id === 'w-in' ? v : res.W, h = id === 'w-in' ? res.H : v, say = ''; const free = st.mode === 'feel' || E.SUBJECTS[st.subject].regions;
+    if (!free) { const r = res.W / res.H; if (id === 'w-in') h = w / r; else w = h * r; say = 'This ready-made keeps its own proportions.'; } else { const r = w / h, q = Math.min(4, Math.max(0.25, r)); if (q !== r) { if (id === 'w-in') h = w / q; else w = h * q; say = 'The long side can be up to four times the short side, so the other number moved.'; } st.ratio = Math.round(q * 1000) / 1000; }
+    st.W = Math.round(Math.max(w, h) * 100) / 100; if (st.W > 48) st.W = 48; $(id).blur(); draw(); $('sizenote').textContent = say; }; };
+  sized('w-in'); sized('h-in');
 }
 
 // ---------- feelings ----------
-const start = (from, base) => { st.from = from; st.root = st.base = F.clean(base); st.trad = ''; st.push = {}; feelChips(); draw(); };
-const useTrad = k => { st.trad = k; st.base = F.take(st.root || st.base, k); feelChips(); draw(); };
+const start = (from, base) => { st.from = from; st.root = st.base = F.clean(base); st.trad = ''; st.push = {}; phFeel(); feelChips(); draw(); };
+const useTrad = k => { st.trad = k; st.base = F.take(st.root || st.base, k); phFeel(); feelChips(); draw(); };
 const tradName = k => F.TRADITIONS[k] ? ', ' + (F.TRADITIONS[k].artist ? 'after ' + F.TRADITIONS[k].name : F.TRADITIONS[k].name.toLowerCase()) : '';
 const myWords = () => { const m = new Map(); for (const q of st.mine) { const k = q.word.toLowerCase(); (m.get(k) || m.set(k, { word: q.word, items: [] }).get(k)).items.push(q); } return [...m.values()]; };
 const artBase = f => { const d = f.keys.map(k => F.workDials(F.WORKS.find(w => w.key === k))); return d.length === 1 ? d[0] : F.mix([{ d: d[0], w: 1 - f.m }, { d: d[1], w: f.m }]); };
@@ -524,7 +527,7 @@ function feelChips() {
     const nf = { type: 'art', keys, m: 0.5 }; start(nf, artBase(nf));
   }, w.year)));
   const w = f.type === 'word' ? F.WORDS[f.key] : null;
-  $('wordnote').textContent = w ? `${w.note} ${w.src === 'study' ? 'Based on how people drew this feeling in a 2023 study.' : 'This one is a hunch, so argue with it.'}` : '';
+  $('wordnote').textContent = w ? `${w.note} ${w.src === 'study' ? 'Based on how people drew this feeling in a 2023 study.' : w.src === 'hunch' ? 'This one is a hunch, so argue with it.' : ''}` : '';
   const best = f.type === 'word' ? F.TAKES[f.key] : ['onecorner', 'baroque', 'nouveau', 'cubist', 'field'];
   $('takes-h').textContent = f.type === 'word' ? `Ways to say ${F.WORDS[f.key].name.toLowerCase()}` : 'Compose it like';
   $('takes').replaceChildren(chip('Plain', !st.trad, () => useTrad('')), ...best.map(k => chip(F.TRADITIONS[k].name, st.trad === k, () => useTrad(k), F.TRADITIONS[k].era)));
@@ -534,14 +537,14 @@ function feelChips() {
   $('mixbox').hidden = !(f.type === 'art' && f.keys.length === 2);
   if (f.type === 'art' && f.keys.length === 2) { $('mix').value = f.m; $('mix-a').textContent = F.WORKS.find(q => q.key === f.keys[0]).artist; $('mix-b').textContent = F.WORKS.find(q => q.key === f.keys[1]).artist; }
 }
-const DIALS = [['curve', 'Hard line', 'Soft line'], ['angle', 'Direction', ''], ['agree', 'Lines argue', 'Lines agree'], ['scale', 'One size', 'Huge and tiny'], ['focus', 'Even spread', 'One centre'], ['contrast', 'Close tones', 'Light on dark'], ['dark', 'Light', 'Dark'], ['busy', 'Few shapes', 'Many shapes'], ['x', 'Centre left', 'Centre right'], ['y', 'Centre high', 'Centre low']];
+const DIALS = [['curve', 'Hard line', 'Soft line'], ['angle', 'Direction', ''], ['agree', 'Lines argue', 'Lines agree'], ['scale', 'One size', 'Huge and tiny'], ['focus', 'Even spread', 'One center'], ['contrast', 'Close tones', 'Light on dark'], ['dark', 'Light', 'Dark'], ['busy', 'Few shapes', 'Many shapes'], ['x', 'Center left', 'Center right'], ['y', 'Center high', 'Center low']];
 function feelUI() {
   for (const q of F.FEELINGS) { const e = $('push-' + q.key); if (document.activeElement !== e) e.value = st.push[q.key] || 0; }
   for (const [k] of DIALS) { const e = $('dial-' + k); if (document.activeElement !== e) e.value = st.base[k]; }
   const a = Math.round(st.base.angle); $('dial-angle-lab').textContent = a < 15 || a > 165 ? 'Flat' : a < 70 ? 'Rising' : a < 110 ? 'Upright' : 'Falling';
 }
 function buildSliders() {
-  const row = (id, lo, hi, min, max, step, fn) => { const d = document.createElement('div'), l = document.createElement('label'), a = Object.assign(document.createElement('span'), { textContent: lo }), b = Object.assign(document.createElement('span'), { textContent: hi, id: id + '-lab' }); l.htmlFor = id; l.append(a, b); const i = Object.assign(document.createElement('input'), { type: 'range', id, min, max, step }); i.oninput = () => { fn(+i.value); drawSoon(); }; d.append(l, i); return d; };
+  const row = (id, lo, hi, min, max, step, fn) => { const d = document.createElement('div'), l = document.createElement('label'), a = Object.assign(document.createElement('span'), { textContent: lo }), b = Object.assign(document.createElement('span'), { textContent: hi, id: id + '-lab' }); l.htmlFor = id; l.append(a, b); const i = Object.assign(document.createElement('input'), { type: 'range', id, min, max, step }); i.oninput = () => { fn(+i.value); phFeel(); drawSoon(); }; d.append(l, i); return d; };
   $('push').append(...F.FEELINGS.map(q => row('push-' + q.key, q.lo, q.hi, -1, 1, 0.05, v => { if (Math.abs(v) < 0.04) delete st.push[q.key]; else st.push[q.key] = v; })));
   $('dials').append(...DIALS.map(([k, lo, hi]) => row('dial-' + k, lo, hi, k === 'angle' ? 0 : k === 'x' ? 0.12 : k === 'y' ? 0.15 : 0, k === 'angle' ? 179 : k === 'x' ? 0.88 : k === 'y' ? 0.85 : 1, k === 'angle' ? 1 : 0.01, v => { st.base = F.clean({ ...st.base, [k]: v }); })));
 }
@@ -549,7 +552,7 @@ function buildSliders() {
 // Your words and keeps are saved with the page, so they follow you to other devices and Claude can read them.
 const store = {
   db: null,
-  put(col, it) { if (!this.db) return; const { synced, ...doc } = it; this.db.doc(col + '/' + it.id).set(JSON.parse(JSON.stringify({ ...doc, at: Date.now() }))).then(() => { it.synced = true; keep(); }).catch(() => {}); },
+  put(col, it) { if (!this.db) return; const { synced, ...doc } = it; this.db.doc(col + '/' + it.id).set(JSON.parse(JSON.stringify({ ...doc, ...(doc.extras ? { extras: doc.extras.map(flatExtra) } : {}), at: Date.now() }))).then(() => { it.synced = true; keep(); }).catch(() => {}); },
   drop(col, it) { if (this.db) this.db.doc(col + '/' + it.id).delete().catch(() => {}); },
   watch(col, key, fix) {
     this.db.collection(col).onSnapshot(sn => {
@@ -561,9 +564,10 @@ const store = {
   }
 };
 function woodRows() {
+  $('ownwoods').hidden = !st.ownWoods.length; $('ownwoods').onclick = () => { st.woods = st.ownWoods.map(w => ({ ...w })); st.ownWoods = []; woodRows(); draw(); };
   $('woods').replaceChildren(...st.woods.map((w, i) => {
     const row = Object.assign(document.createElement('div'), { className: 'wood' });
-    const c = Object.assign(document.createElement('input'), { type: 'color', value: w.color, id: 'wood-color-' + i, ariaLabel: 'Colour of ' + w.name });
+    const c = Object.assign(document.createElement('input'), { type: 'color', value: w.color, id: 'wood-color-' + i, ariaLabel: 'Color of ' + w.name });
     const n = Object.assign(document.createElement('input'), { type: 'text', value: w.name, id: 'wood-name-' + i, maxLength: 30, ariaLabel: 'Wood name' });
     const k = document.createElement('small');
     const x = Object.assign(document.createElement('button'), { type: 'button', textContent: '×', ariaLabel: 'Remove ' + w.name });
@@ -593,31 +597,29 @@ async function saveSVG(filename, data) {
 }
 
 function init() {
-  chips('subjects', E.SUBJECTS, 'subject'); chips('feel', E.SUBJECTS, 'subject', 'feel'); chips('iit', E.SUBJECTS, 'subject', 'iit'); chips('voice', E.SUBJECTS, 'subject', 'voice'); chips('telluride', E.SUBJECTS, 'subject', 'telluride'); chips('styles', E.STYLES, 'style');
-  for (const [v, t] of [[1, 'One board'], [2, 'Two woods'], [3, 'Three'], [4, 'Four'], [0, 'All my woods']]) { const b = Object.assign(document.createElement('button'), { className: 'chip', type: 'button', textContent: t }); b.dataset.v = v; b.onclick = () => { st.colors = v; draw(); }; $('colors').append(b); }
-  $('n').value = st.n; $('w').value = st.W; $('scrap').value = st.scrapW; $('kerf').value = st.kerf;
-  $('n').oninput = e => { st.n = +e.target.value; $('n-out').textContent = st.n; drawSoon(); };
-  $('w').oninput = e => { st.W = +e.target.value; drawSoon(); };
-  $('scrap').oninput = e => { st.scrapW = +e.target.value; draw(); };
-  $('kerf').oninput = e => { const v = parseFloat(e.target.value); if (isFinite(v)) { st.kerf = Math.min(0.5, Math.max(0, v)); keep(); } };
+  chips('subjects', E.SUBJECTS, 'subject'); chips('feel', E.SUBJECTS, 'subject', 'feel'); chips('iit', E.SUBJECTS, 'subject', 'iit'); chips('voice', E.SUBJECTS, 'subject', 'voice'); chips('styles', E.STYLES, 'style');
+  for (const [v, t] of [[2, 'Two'], [3, 'Three'], [4, 'Four'], [0, 'All of them']]) { const b = Object.assign(document.createElement('button'), { className: 'chip', type: 'button', textContent: t }); b.dataset.v = v; b.onclick = () => { st.colors = v; draw(); }; $('colors').append(b); }
+  $('tonal-on').onclick = () => { if (st.colors === 1) st.colors = 0; draw(); }; $('tonal-off').onclick = () => { st.colors = 1; draw(); };
+  $('n-in').onchange = e => { const v = Math.round(parseFloat(e.target.value)); if (v) st.n = Math.min(300, Math.max(5, v)); e.target.value = st.n; e.target.blur(); draw(); };
+  $('n').oninput = e => { st.n = +e.target.value; $('n-in').value = st.n; drawSoon(); };
   $('shuffle').onclick = () => { if (phSrc()) { pic.cut.seed = pic.cut.seed % 9999 + 1; draw(); return; } st.seed = (st.seed + 1) % 100000; draw(); };
   $('surprise').onclick = () => {
-    const pick = a => a[Math.floor(Math.random() * a.length)]; if (phSrc()) { Object.assign(pic.cut, { seed: 1 + Math.floor(Math.random() * 9998), feel: pick(FEELS)[0], flow: Math.round(Math.random() * 20) / 20, vary: Math.round(Math.random() * 20) / 20, follow: 0.5 + Math.round(Math.random() * 10) / 20 }); draw(); return; } st.seed = Math.floor(Math.random() * 99999);
+    const pick = a => a[Math.floor(Math.random() * a.length)]; const ph = phSrc(); if (ph) pic.cut.seed = 1 + Math.floor(Math.random() * 9998); st.seed = Math.floor(Math.random() * 99999);
     if (st.mode === 'feel') {
       if (Math.random() < 0.5) { const k = pick(Object.keys(F.WORDS)); st.from = { type: 'word', key: k }; st.base = F.clean(F.WORDS[k].d); }
       else { const a = pick(F.WORKS).key, b = pick(F.WORKS.filter(w => w.key !== a)).key; st.from = { type: 'art', keys: [a, b], m: 0.5 }; st.base = artBase(st.from); }
       st.root = st.base; st.trad = Math.random() < 0.8 ? pick(st.from.type === 'word' && Math.random() < 0.6 ? F.TAKES[st.from.key] : Object.keys(F.TRADITIONS)) : ''; st.base = F.take(st.root, st.trad);
-      st.push = {}; if (!photoOn()) st.shape = pick(Object.keys(E.SHAPES).filter(k => k !== 'photo')); if (st.colors === 1 && E.INKS[st.ink]) st.ink = pick(Object.keys(E.INKS)); st.hidden = Math.random() < 0.15 ? pick(Object.keys(E.HIDDEN)) : ''; const q = pick(F.FEELINGS); st.push[q.key] = Math.round((Math.random() * 1.6 - 0.8) * 20) / 20 || 0.4; feelChips();
-    } else { st.subject = pick(Object.keys(E.SUBJECTS).filter(k => k !== 'test' && k !== 'composed')); st.style = pick(Object.keys(E.STYLES).filter(k => k !== 'feel')); }
+      st.push = {}; if (!ph && !st.extras.length) { st.shape = pick(Object.keys(E.SHAPES).filter(k => k !== 'photo')); st.ratio = 0; } if (st.colors === 1 && E.INKS[st.ink]) st.ink = pick(Object.keys(E.INKS)); const q = pick(F.FEELINGS); st.push[q.key] = Math.round((Math.random() * 1.6 - 0.8) * 20) / 20 || 0.4; phFeel(); feelChips();
+    } else { st.subject = pick(Object.keys(E.SUBJECTS).filter(k => k !== 'test' && k !== 'composed' && !AWAY(k))); st.style = pick(Object.keys(E.STYLES).filter(k => k !== 'feel')); }
     draw();
   };
   $('keepit').onclick = () => {
-    const k = cleanKept({ ...(st.mode === 'feel' ? { mode: 'feel', from: st.from, base: st.base, root: st.root, push: st.push } : { mode: 'pick', subject: st.subject, style: st.style }), seed: st.seed, n: st.n, W: st.W, shape: st.shape, ar: st.ar, hidden: st.hidden, trad: st.trad, show: st.show, fit: st.fit, vol: st.vol, colors: st.colors, ink: st.ink === 'pic' ? 'bare' : st.ink });
+    const k = cleanKept({ ...(st.mode === 'feel' ? { mode: 'feel', from: st.from, base: st.base, root: st.root, push: st.push } : { mode: 'pick', subject: st.subject, style: st.style }), seed: st.seed, n: st.n, W: st.W, shape: st.shape, ar: st.ar, hidden: st.hidden, trad: st.trad, show: st.show, fit: st.fit, vol: st.vol, colors: st.colors, ink: st.ink, ratio: st.ratio, extras: st.extras });
     const sig = q => JSON.stringify({ ...q, id: 0, synced: 0, at: 0 }); if (st.kept.some(q => sig(q) === sig(k))) return;
     st.kept.unshift(k); store.put('keeps', k); keptRows(); feelChips(); keep();
   };
-  const go = (src, mode) => { phPaint = null; st.src = src; if (mode) st.mode = mode; draw(); }; $('tab-photo').onclick = () => go('photo'); $('tab-feel').onclick = () => go('art', 'feel'); $('tab-pick').onclick = () => go('art', 'pick');
-  $('unpush').onclick = () => { st.push = {}; draw(); };
+  const go = mode => { phPaint = exMove = null; st.mode = mode; draw(); }; $('tab-feel').onclick = () => go('feel'); $('tab-pick').onclick = () => go('pick');
+  $('unpush').onclick = () => { st.push = {}; phFeel(); draw(); };
   $('mix').oninput = e => { st.from.m = +e.target.value; st.root = artBase(st.from); st.base = F.take(st.root, st.trad); drawSoon(); };
   let reading = null;
   $('readpic').onchange = e => {
@@ -638,93 +640,27 @@ function init() {
   };
   $('saveword').onclick = addWord; $('feelword').onkeydown = e => { if (e.key === 'Enter') addWord(); };
   $('why').onclick = () => { st.why = !st.why; draw(); };
-  $('prof').onclick = () => { st.prof = !st.prof; draw(); };
   $('bal').value = st.balance; $('bal').oninput = e => { st.balance = +e.target.value; draw(); };
   $('apart').onclick = () => { st.apart = !st.apart; draw(); };
   $('frame').onclick = () => { st.frame = !st.frame; draw(); };
   $('saveframe').onclick = () => (settle(), saveSVG)(`${label()}-frame.svg`, E.frameSVG(res, { kerf: st.kerf / 25.4 }));
   $('addwood').onclick = () => addWood('#8a5a3c');
-  $('addstain').onclick = () => {
-    const i = st.woods.reduce((b, w, k) => E.lum(w.color) > E.lum(st.woods[b].color) ? k : b, 0), w = st.woods[i], n = parseInt(w.color.slice(1), 16);
-    const dark = '#' + [n >> 16, (n >> 8) & 255, n & 255].map(v => Math.round(v * 0.4).toString(16).padStart(2, '0')).join('');
-    addWood(dark, (w.name + ', stained dark').slice(0, 30));
-  };
-  const shot = { clean: document.createElement('canvas'), mode: 'measure', scale: 0, pts: [], marks: [] };
-  const hint = t => { $('shot-hint').textContent = t; };
-  const startHint = () => hint(shot.mode === 'colour' ? 'Tap each scrap to add its colour.' : shot.scale ? 'For each scrap: tap one end, the other end, then the far edge.' : 'Shoot straight down with a ruler in the photo. First tap two marks on the ruler, the distance apart set below.');
-  const redraw = () => {
-    const cv = $('shot'), g = cv.getContext('2d'), lw = Math.max(2, cv.width / 260);
-    g.drawImage(shot.clean, 0, 0); g.lineWidth = lw;
-    for (const m of shot.marks) { g.strokeStyle = m.c; g.beginPath(); m.p.forEach((q, i) => i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])); if (m.close) g.closePath(); g.stroke(); }
-    g.fillStyle = '#ffd166'; for (const q of shot.pts) { g.beginPath(); g.arc(q[0], q[1], lw * 2, 0, 7); g.fill(); }
-  };
-  const sample = (x, y) => {
-    const cv = shot.clean, h = 6, x0 = Math.max(0, Math.round(x) - h), y0 = Math.max(0, Math.round(y) - h), w = Math.min(cv.width, Math.round(x) + h) - x0, hh = Math.min(cv.height, Math.round(y) + h) - y0;
-    if (w < 1 || hh < 1) return '#c9a66b';
-    const d = cv.getContext('2d', { willReadFrequently: true }).getImageData(x0, y0, w, hh).data; let R = 0, G = 0, B = 0;
-    for (let i = 0; i < d.length; i += 4) { R += d[i]; G += d[i + 1]; B += d[i + 2]; }
-    const n = d.length / 4; return '#' + [R, G, B].map(v => Math.round(v / n).toString(16).padStart(2, '0')).join('');
-  };
-  const setMode = m => { shot.mode = m; shot.pts = []; $('m-measure').setAttribute('aria-pressed', m === 'measure'); $('m-colour').setAttribute('aria-pressed', m === 'colour'); startHint(); redraw(); };
-  $('m-measure').onclick = () => setMode('measure'); $('m-colour').onclick = () => setMode('colour');
-  $('m-reset').onclick = () => { shot.scale = 0; shot.pts = []; shot.marks = []; startHint(); redraw(); };
-  $('photo').onchange = e => {
-    const file = e.target.files && e.target.files[0]; if (!file) return;
-    const img = new Image(), url = URL.createObjectURL(file);
-    img.onload = () => {
-      const cv = $('shot'), k = Math.min(1, 1200 / img.width);
-      cv.width = shot.clean.width = Math.round(img.width * k); cv.height = shot.clean.height = Math.round(img.height * k);
-      shot.clean.getContext('2d', { willReadFrequently: true }).drawImage(img, 0, 0, cv.width, cv.height);
-      shot.scale = 0; shot.pts = []; shot.marks = [];
-      cv.hidden = false; $('shot-hint').hidden = false; $('shot-tools').hidden = false; URL.revokeObjectURL(url); startHint(); redraw();
-    };
-    img.onerror = () => { say('That photo didn\'t open. Try a JPEG or PNG.'); URL.revokeObjectURL(url); };
-    img.src = url;
-  };
-  $('shot').onclick = e => {
-    const cv = $('shot'), r = cv.getBoundingClientRect(), p = [(e.clientX - r.left) * cv.width / r.width, (e.clientY - r.top) * cv.height / r.height];
-    if (shot.mode === 'colour') { addWood(sample(p[0], p[1])); return; }
-    shot.pts.push(p);
-    const d = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
-    if (!shot.scale) {
-      if (shot.pts.length === 2) {
-        const px = d(shot.pts[0], shot.pts[1]), inches = parseFloat($('rulerlen').value);
-        if (px < 8 || !(inches > 0)) hint('Those taps were too close, or the ruler length is blank. Tap the two ruler marks again.');
-        else { shot.scale = inches / px; shot.marks.push({ p: shot.pts, c: '#ffd166' }); startHint(); }
-        shot.pts = [];
-      }
-    } else if (shot.pts.length === 3) {
-      const [A, B, C] = shot.pts, L = d(A, B); shot.pts = [];
-      if (L < 8) hint('Those taps were too close. Tap one end of the scrap, the other end, then the far edge.');
-      else {
-        const t = ((C[0] - A[0]) * (B[0] - A[0]) + (C[1] - A[1]) * (B[1] - A[1])) / (L * L), off = [C[0] - (A[0] + t * (B[0] - A[0])), C[1] - (A[1] + t * (B[1] - A[1]))];
-        const w = Math.hypot(off[0], off[1]) * shot.scale, len = L * shot.scale;
-        if (w < 0.2) hint('The third tap needs to be on the far edge of the scrap. Try that scrap again.');
-        else {
-          addWood(sample((A[0] + B[0] + off[0]) / 2, (A[1] + B[1] + off[1]) / 2), undefined, { w: Math.min(w, len), len: Math.max(w, len) });
-          shot.marks.push({ p: [A, B, [B[0] + off[0], B[1] + off[1]], [A[0] + off[0], A[1] + off[1]]], c: '#ff5a36', close: true });
-          hint(`Added a scrap ${Math.min(w, len).toFixed(1)} × ${Math.max(w, len).toFixed(1)} in. Tap the next one, or scroll on when you're done.`);
-        }
-      }
-    }
-    redraw();
-  };
   $('saveprint').onclick = async () => {
     settle();
     const B = 0.125, w = res.W + 2 * B, h = res.H + 2 * B, dpi = Math.floor(Math.min(300, Math.sqrt(15.5e6 / (w * h)))), cv = document.createElement('canvas'); cv.width = Math.round(w * dpi); cv.height = Math.round(h * dpi);
     const g = cv.getContext('2d'); g.setTransform(dpi, 0, 0, dpi, B * dpi, B * dpi);
     if (photoOn()) { const a = place(pic, res.W, res.H), q = Math.max(w / res.W, h / res.H), mx = res.W / 2, my = res.H / 2; g.imageSmoothingQuality = 'high'; g.fillStyle = '#fff'; g.fillRect(-B, -B, w, h); phDraw(g, pic, mx + (a.x - mx) * q, my + (a.y - my) * q, a.w * q, a.h * q); phDraw(g, pic, a.x, a.y, a.w, a.h); }
-    else { const path = p => { const q = new Path2D(); for (const r of [p.pts, ...(p.holes || [])]) { r.forEach((v, i) => i ? q.lineTo(v[0], v[1]) : q.moveTo(v[0], v[1])); q.closePath(); } return q; }, all = res.pieces.map(p => [path(p), res.woods[p.wood].color]); g.lineJoin = 'round'; for (const lw of [2 * B, 0.012]) for (const [q, c] of all) { g.strokeStyle = g.fillStyle = c; g.lineWidth = lw; g.stroke(q); if (lw < 0.1) g.fill(q, 'evenodd'); } }
-    const blob = await new Promise(r => cv.toBlob(r, 'image/png')), name = `${label()}${photoOn() && !phSrc() ? '-photo' + (photos.indexOf(pic) + 1) : ''}-print-${w.toFixed(2)}x${h.toFixed(2)}in.png`;
+    else { // paint it a touch bigger first for the bleed, then at true size on top
+      const shapes = artSrc() && art ? art.regions.map(r => [[r.poly], r.color]) : res.pieces.map(p => [[p.pts, ...(p.holes || [])], res.woods[p.wood].color]), all = shapes.map(([rings, c]) => { const q = new Path2D(); for (const r of rings) { r.forEach((v, i) => i ? q.lineTo(v[0], v[1]) : q.moveTo(v[0], v[1])); q.closePath(); } return [q, c]; });
+      g.lineJoin = 'round'; g.lineWidth = 0.012; for (const big of [true, false]) { g.save(); if (big) { g.translate(res.W / 2, res.H / 2); g.scale(w / res.W * 1.002, h / res.H * 1.002); g.translate(-res.W / 2, -res.H / 2); } for (const [q, c] of all) { g.strokeStyle = g.fillStyle = c; g.stroke(q); g.fill(q, 'evenodd'); } g.restore(); }
+    }
+    const blob = await new Promise(r => cv.toBlob(r, 'image/png')), name = `${label()}-print-${w.toFixed(2)}x${h.toFixed(2)}in.png`;
     if (!blob || !dl) { say('The print file can\'t be saved in this view. Open the page in a browser on your computer.'); return; }
     try { await dl.save({ filename: name, data: blob }); say(`Saved. Print it ${w.toFixed(2)} × ${h.toFixed(2)} in (${dpi} dots per inch).`); } catch (e) { say(e && e.code === 'declined' ? 'Not saved.' : 'Saving didn\'t work here. Try again, or open the page on a computer.'); }
   };
   $('save').onclick = () => { settle(); return st.colors === 1 ? saveSVG(`${label()}-cut.svg`, E.boardSVG(res)) : saveSVG(`${label()}-cut.svg`, E.cutSVG(res, { kerf: st.kerf / 25.4, lens: st.woods.map(w => w.len) })); };
-  $('fit').onclick = () => {
-    const t = E.generate({ subject: 'test', style: st.mode === 'feel' ? 'feel' : st.style, dials: dials(), N: 2, W: 3, seed: st.seed, woods: st.woods.slice(0, 2), scrapW: st.scrapW });
-    saveSVG(`fit-test-${st.mode === 'feel' ? 'feeling' : st.style}.svg`, E.cutSVG(t, { kerf: st.kerf / 25.4 }));
-  };
-  for (const b of document.querySelectorAll('#steps4 button')) b.onclick = () => goStep(+b.dataset.go, true); $('next').onclick = () => goStep(step + 1, true); goStep(1);
+  $('kerftest').onclick = () => saveSVG('kerf-test.svg', E.kerfTestSVG());
+  for (const b of document.querySelectorAll('#steps4 button')) b.onclick = () => goStep(+b.dataset.go, true); $('next').onclick = () => goStep(step === 4 ? 3 : Math.min(3, step + 1), true); goStep(1);
   buildSliders(); lookChips(); phInit(); feelChips(); woodRows(); keptRows(); draw();
   if (!(window.claude && window.claude.use)) dl = { save: async ({ filename, data }) => { const a = document.createElement('a'), u = URL.createObjectURL(data instanceof Blob ? data : new Blob([data], { type: 'image/svg+xml' })); a.href = u; a.download = filename; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); } };
   if (window.claude && window.claude.use) { window.claude.use('downloads').then(d => { dl = d; }).catch(() => {}); window.claude.use('db').then(db => { if (!db) return; store.db = db; store.watch('keeps', 'kept', cleanKept); store.watch('library', 'mine', cleanMine); }).catch(() => {}); }

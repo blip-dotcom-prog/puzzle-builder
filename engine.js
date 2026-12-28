@@ -381,7 +381,9 @@
     const l = catmull([[47,3],[53,3],[56,13],[72,17],[88,32],[94,52],[86,72],[70,86],[57,94],[50,99],[43,94],[30,86],[14,72],[6,52],[12,32],[28,17],[44,13]], 6), c = bbox(l); SHAPES.leaf.box = [92, 92 * c.h / c.w]; SHAPES.leaf.pts = l.map(([x, y]) => [(x - c.x) / c.w * 92, (y - c.y) / c.w * 92]);
   }
 
-  function setAspect(ar) { const a = Math.min(2.5, Math.max(0.4, +ar || 1.5)), w = Math.sqrt(6600 * a), h = w / a; SHAPES.photo.box = [w, h]; SHAPES.photo.pts = [[0, 0], [w, 0], [w, h], [0, h]]; }
+  // Any outline can be stretched to any proportion. null puts it back.
+  const ORIG = {}; function stretch(key, ar) { const s = SHAPES[key]; if (!s || key === 'photo' || key === 'rect') return; const o = ORIG[key] || (ORIG[key] = { box: s.box, pts: s.pts }); if (!ar) { s.box = o.box; s.pts = o.pts; return; } const A = o.box[0] * o.box[1], w = Math.sqrt(A * ar), h = w / ar, kx = w / o.box[0], ky = h / o.box[1]; s.box = [w, h]; s.pts = o.pts && o.pts.map(p => [p[0] * kx, p[1] * ky]); }
+  function setAspect(ar) { const a = Math.min(4, Math.max(0.25, +ar || 1.5)), w = Math.sqrt(6600 * a), h = w / a; SHAPES.photo.box = [w, h]; SHAPES.photo.pts = [[0, 0], [w, 0], [w, h], [0, h]]; }
 
   function segDist(p, a, b) { const x = b[0] - a[0], y = b[1] - a[1], L2 = x * x + y * y, t = L2 ? Math.max(0, Math.min(1, ((p[0] - a[0]) * x + (p[1] - a[1]) * y) / L2)) : 0; return Math.hypot(p[0] - a[0] - t * x, p[1] - a[1] - t * y); }
   function segNear(p, ring) { let d = 1e9; for (let i = 0; i < ring.length; i++) d = Math.min(d, segDist(p, ring[i], ring[(i + 1) % ring.length])); return d; }
@@ -614,6 +616,8 @@
     return { ...r, lines: r.lines && r.lines.map(ms), W: r.W * q, H: r.H * q, poly: ms(r.poly), marks: ms(r.marks), focals: ms(r.focals), seeds: r.seeds.map(s => ({ ...s, p: m(s.p), f: m(s.f) })), pieces: r.pieces.map(p => ({ ...p, pts: ms(p.pts), c: m(p.c), strip: p.strip * q, holes: p.holes ? p.holes.map(ms) : undefined })), stats: { ...r.stats, maxStrip: r.stats.maxStrip * q, neck: r.stats.neck * q } };
   }
   // o.size is the longest side in inches. fit 'scale': the same puzzle, bigger or smaller, keys and all. fit 'more': piece size stays put and the count grows.
+  // Just the big shapes of a design, before they become pieces: { poly, regions: [{ tone, poly }] }, W inches wide.
+  const plan = (o, W) => regionsOf(o.subject, W, o.balance, false, o);
   function generate(o) {
     if (!o.size) return generateAt(o);
     const s = SUBJECTS[o.subject] || SUBJECTS.tree, sh = s.regions && PC && SHAPES[o.shape] ? SHAPES[o.shape].box : null, b = sh || s.box || (() => { const q = bbox(outline(o.subject, 1)); return [q.w, q.h]; })(), wide = b[0] / Math.max(b[0], b[1]);
@@ -795,11 +799,11 @@
     const woods = o.woods && o.woods.length ? o.woods : [{ name: 'Wood', color: '#c9a66b' }];
     const byCell = new Map(pieces.slice().reverse().map(p => [p.cell, p]));
     const used = woods.map(() => 0), done = new Set();
-    // Colour count: use only that many woods, spread from lightest to darkest.
+    // Color count: use only that many woods, spread from lightest to darkest.
     const byLight = woods.map((_, i) => i).sort((a, b) => lum(woods[b].color) - lum(woods[a].color)), kc = o.colors | 0;
     const allowed = kc >= 1 && kc < woods.length ? Array.from({ length: kc }, (_, i) => byLight[Math.round(i * (woods.length - 1) / Math.max(1, kc - 1))]) : byLight;
     const rank = woods.map((w, wi) => allowed.indexOf(wi)), flat = allowed.length <= 3;
-    // Two colours: start from light/dark by tone, then flip regions while that puts more light against dark along the big lines.
+    // Two colors: start from light/dark by tone, then flip regions while that puts more light against dark along the big lines.
     let cls = null;
     if (allowed.length === 2 && regions.length > 1 && !(SUBJECTS[o.subject] || {}).keepTone) {
       cls = regions.map(r => r.tone >= 0.5 ? 1 : 0);
@@ -852,7 +856,7 @@
     const cx = W / 2, cy = H / 2, k = o.apart ? 0.22 : 0;
     const shift = p => [(p.c[0] - cx) * k, (p.c[1] - cy) * k], shapeOf = p => pathOf(p.pts) + (p.holes || []).map(pathOf).join('');
     if (o.image) {
-      // A photo on the board. at = where the whole photo sits, as fractions of the puzzle's width and height. lines: bold, real (a true laser line) or off. wood: colour showing through when there's no white ink.
+      // A photo on the board. at = where the whole photo sits, as fractions of the puzzle's width and height. lines: bold, real (a true laser line) or off. wood: color showing through when there's no white ink.
       const at = o.at || [0, 0, 1, 1], blend = o.wood ? ' style="mix-blend-mode:multiply"' : '', under = o.wood ? safeColor(o.wood) : '#fff', real8 = f(0.008 / u), bold = Math.max(0.009, 0.022 * fine);
       const stroke = d => o.lines === 'off' ? '' : o.lines === 'real' ? `<path d="${d}" fill="none" stroke="#1d120b" stroke-width="${real8}" stroke-linejoin="round"/>` : `<path d="${d}" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="${f(bold * 2.4)}" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#17130f" stroke-width="${f(bold)}" stroke-linejoin="round"/>`;
       const list = k ? res.pieces.map(p => [shapeOf(p), shift(p)]) : [[pathOf(res.poly), [0, 0]]];
@@ -952,7 +956,7 @@
     const m = 0.25, lines = boardLines(res), draw = (pts, end) => 'M' + pts.map(p => f(p[0] + m) + ' ' + f(p[1] + m)).join('L') + (end || ''), red = 'fill="none" stroke="#ff0000" stroke-width="0.004"';
     return `<?xml version="1.0" encoding="UTF-8"?>\n<!-- One board. Every line is a cut, and each is cut once. The outline is last. Sizes are real inches. -->\n<svg xmlns="http://www.w3.org/2000/svg" width="${f(res.W + 2 * m)}in" height="${f(res.H + 2 * m)}in" viewBox="0 0 ${f(res.W + 2 * m)} ${f(res.H + 2 * m)}"><g id="puzzle"><path id="inside" d="${lines.map(l => draw(l)).join('')}" ${red}/><path id="outline" d="${draw(res.poly, 'Z')}" ${red}/></g></svg>`;
   }
-  // Colours for printing, five each, light to dark.
+  // Colors for printing, five each, light to dark.
   const INKS = {
     jam: { name: 'Jam', colors: ['#fbf3e1', '#f7c9dd', '#ee6fa8', '#7a2370', '#2a1233'] },
     primary: { name: 'Primaries', colors: ['#f4ecd8', '#f2b61c', '#d8352a', '#1f4e9c', '#17171a'] },
@@ -965,6 +969,18 @@
     woods: { name: 'Wood tones', colors: ['#e8d3a9', '#c9a66b', '#b5693b', '#a6402a', '#5c3d2a'] }
   };
   // Frame: a board with the puzzle outline cut out, a backer, and a clear front, all the same outer size.
+  // Kerf test: six two-piece pairs, each grown a little more than the last, marked with one to six holes. Below them, a four-piece square cut the way a printed board is.
+  const KERFS = [0, 0.05, 0.1, 0.15, 0.2, 0.25];
+  function kerfTestSVG() {
+    const r = 0.13, a = 0.08, w = 0.95, h = 0.75, m = 0.25, c = 0.05 + Math.sqrt(r * r - a * a), knob = []; const t0 = Math.atan2(0.05 - c, -a), t1 = Math.atan2(0.05 - c, a), span = ((t0 - t1) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI);
+    knob.push([-a - 0.03, 0], [-a, 0.03]); for (let i = 0; i <= 24; i++) { const t = t0 - span * i / 24; knob.push([Math.cos(t) * r, c + Math.sin(t) * r]); } knob.push([a, 0.03], [a + 0.03, 0]);
+    const red = 'fill="none" stroke="#ff0000" stroke-width="0.004"', down = knob.map(([x, y]) => [w + y, h / 2 + x]), A = [[0, 0], [w, 0], ...down, [w, h], [0, h]], B = [[w, 0], [2 * w, 0], [2 * w, h], [w, h], ...down.slice().reverse()];
+    const hole = (x, y) => `<circle cx="${f(x)}" cy="${f(y)}" r="0.028" ${red}/>`; let body = '';
+    KERFS.forEach((k, i) => { const X = m + (i % 2) * (2 * w + 0.75), Y = m + Math.floor(i / 2) * (h + 0.25), half = k / 25.4 / 2; body += `<g id="pair-${i + 1}">`; for (const [p, dx, hx] of [[A, 0, 0.14], [B, 0.42, w + 0.56]]) { body += `<path d="${pathOf(grow(p, half).map(q => [q[0] + X + dx, q[1] + Y]))}" ${red}/>`; for (let n = 0; n <= i; n++) body += hole(X + dx + hx + (n % 3) * 0.13, Y + 0.14 + Math.floor(n / 3) * 0.13); } body += '</g>'; });
+    const Y = m + 3 * (h + 0.25) + 0.1, S = 1.9, X = m, line = (P, flip) => 'M' + P.map(p => { const q = flip ? [p[1], p[0]] : p; return f(q[0] + X) + ' ' + f(q[1] + Y); }).join('L'), wave = [[0, S / 2], ...knob.map(([x, y]) => [S / 4 + x, S / 2 + y]), [S / 2, S / 2], ...knob.map(([x, y]) => [S * 3 / 4 + x, S / 2 - y]), [S, S / 2]];
+    body += `<g id="printed-sample"><path d="${line(wave)}${line(wave, true)}" ${red}/><path d="${pathOf([[X, Y], [X + S, Y], [X + S, Y + S], [X, Y + S]])}" ${red}/></g>`;
+    const W = 2 * m + 2 * (2 * w + 0.42) + 0.33, H = Y + S + m; return `<?xml version="1.0" encoding="UTF-8"?>\n<!-- Kerf test. Pairs with 1 to 6 holes are grown for a kerf of ${KERFS.join(', ')} mm. The square is cut once per line, like a printed puzzle. Real inches. -->\n<svg xmlns="http://www.w3.org/2000/svg" width="${f(W)}in" height="${f(H)}in" viewBox="0 0 ${f(W)} ${f(H)}">${body}</svg>`;
+  }
   function frameSVG(res, o) {
     const border = o.border || 0.75, m = 0.25, half = (o.kerf || 0) / 2, ow = res.W + 2 * border, oh = res.H + 2 * border;
     const rect = (x, y) => res.round ? `<path d="${pathOf(grow(res.poly, border + half).map(([px, py]) => [px + border + x, py + border + y]))}" fill="none" stroke="#ff0000" stroke-width="0.004"/>` : `<rect x="${f(x)}" y="${f(y)}" width="${f(ow)}" height="${f(oh)}" fill="none" stroke="#ff0000" stroke-width="0.004"/>`;
@@ -975,6 +991,6 @@
     return `<?xml version="1.0" encoding="UTF-8"?>\n<!-- Every line is a cut. Top: frame board with the puzzle opening (0.01 in of play). Middle: backer. Bottom: clear front. Real inches. -->\n<svg xmlns="http://www.w3.org/2000/svg" width="${f(ow + 2 * m)}in" height="${f(y + m)}in" viewBox="0 0 ${f(ow + 2 * m)} ${f(y + m)}">${body}</svg>`;
   }
 
-  const api = { setAspect, INKS, boardLines, boardSVG, SHAPES, HIDDEN, feelStyle, frameSVG, layout, lum, SUBJECTS, STYLES, generate, renderPreview, cutSVG };
+  const api = { stretch, plan, KERFS, kerfTestSVG, setAspect, INKS, boardLines, boardSVG, SHAPES, HIDDEN, feelStyle, frameSVG, layout, lum, SUBJECTS, STYLES, generate, renderPreview, cutSVG };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.PuzzleEngine = api;
 })(typeof self !== 'undefined' ? self : this);

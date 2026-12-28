@@ -4,10 +4,11 @@ Design wooden puzzles for a laser cutter.
 
 **Open it:** https://blip-dotcom-prog.github.io/puzzle-builder/
 
-1. **Picture.** Add a photo and the cuts follow what's in it, or start from a feeling and an abstract artist's method.
-2. **Pieces.** Pick how many, how big, and the outline.
-3. **Wood.** One printed board, bare wood, or several woods with a cut file for each.
-4. **Cut.** Save an SVG at real size in inches. Every line is a cut. There is no text in the files.
+1. **Style.** Add a photo, set a feeling, or both. They steer the cuts together. You can also hide an image in the puzzle, or upload a shape to make one custom key piece.
+2. **Pieces.** Type how many, how big, and pick the outline.
+3. **Cut.** Save the cut file (SVG, real inches), the print file and a frame. There is a kerf test for your laser.
+
+**Tonal** makes a puzzle from flat colors with no image, with a cut file for each color to paint or stain.
 
 Test the fit on an offcut first. Lasers and woods differ.
 
