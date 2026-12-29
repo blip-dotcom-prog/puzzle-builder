@@ -118,9 +118,56 @@
   const lenOf = p => { let L = 0; for (let i = 1; i < p.length; i++) L += dist(p[i - 1], p[i]); return L; };
   function sampleAt(p, cum, s) { let i = 1; while (i < p.length - 1 && cum[i] < s) i++; const t = Math.max(0, Math.min(1, (s - cum[i - 1]) / (cum[i] - cum[i - 1] || 1))); return [p[i - 1][0] + (p[i][0] - p[i - 1][0]) * t, p[i - 1][1] + (p[i][1] - p[i - 1][1]) * t]; }
 
+  // ---------- Japanese mode ----------
+  // The few slopes the cuts may take: level, plus the two that run strongest through the picture. Angles in degrees, 0 to 180.
+  function slopes(R) {
+    const H = new Float64Array(180), n = R.w * R.h; for (let i = 0; i < n; i++) { const a = Math.round((Math.atan2(R.ty[i], R.tx[i]) * 180 / Math.PI + 360)) % 180; H[a] += R.edge[i] * R.coh[i]; }
+    const S = H.map((_, a) => { let t = 0; for (let d = -9; d <= 9; d++) t += H[(a + d + 180) % 180] * (10 - Math.abs(d)); return t; }), off = (a, b) => { const d = Math.abs(a - b) % 180; return Math.min(d, 180 - d); }, out = [0];
+    while (out.length < 3) { let b = -1; for (let a = 0; a < 180; a++) if (out.every(q => off(q, a) >= 30) && (b < 0 || S[a] > S[b])) b = a; if (b < 0) break; out.push(b > 82 && b < 98 ? 90 : b); } return out;
+  }
+  // Split the board with straight lines, one at a time, biggest part first. Lines like to run along edges in the picture and to end on shapes. zone: key pieces and figures to respect.
+  function lattice(R, o, q) {
+    const { w, h, n, zone, calm, keyOf, avg, rand, inside } = q, J = o.japan, sx = o.W / w, rad = Math.sqrt(avg), lab = new Int32Array(n), lines = [], joints = [], tMin = rad * 0.42; let next = 0;
+    let em = 0; for (let i = 0; i < n; i++) em += R.edge[i]; em = em / n || 1; const lock = J.lock ? q.lockZone : 0, isLock = i => lock && Math.floor(zone[i] / 1000) === lock;
+    // how close each spot is to a shape
+    const D = new Float32Array(n).fill(1e6); for (let i = 0; i < n; i++) if (keyOf(i)) D[i] = 0; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * w + x; if (x) D[i] = Math.min(D[i], D[i - 1] + 1); if (y) D[i] = Math.min(D[i], D[i - w] + 1); } for (let y = h - 1; y >= 0; y--) for (let x = w - 1; x >= 0; x--) { const i = y * w + x; if (x < w - 1) D[i] = Math.min(D[i], D[i + 1] + 1); if (y < h - 1) D[i] = Math.min(D[i], D[i + w] + 1); }
+    const Dl = new Float32Array(n).fill(1e6); if (lock) { for (let i = 0; i < n; i++) if (isLock(i)) Dl[i] = 0; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * w + x; if (x) Dl[i] = Math.min(Dl[i], Dl[i - 1] + 1); if (y) Dl[i] = Math.min(Dl[i], Dl[i - w] + 1); } for (let y = h - 1; y >= 0; y--) for (let x = w - 1; x >= 0; x--) { const i = y * w + x; if (x < w - 1) Dl[i] = Math.min(Dl[i], Dl[i + 1] + 1); if (y < h - 1) Dl[i] = Math.min(Dl[i], Dl[i + w] + 1); } }
+    // small pieces near the group, big quiet ones away from it
+    const g = J.focus, dens = new Float32Array(n), gr = Math.max(w, h) * 0.26; for (let i = 0; i < n; i++) { const x = i % w, y = (i - x) / w; dens[i] = (g ? 0.42 + 1.9 * Math.exp(-(((x - g[0] / sx) / gr) ** 2 + ((y - g[1] / sx) / gr) ** 2)) : 1) + 0.5 * q.vary * R.busy[i]; }
+    const reg = new Map(), take = pix => { const l = ++next; let d = 0; for (const i of pix) { lab[i] = l; d += dens[i]; } reg.set(l, { l, pix, d }); return l; };
+    const split = pix => { const mark = new Set(pix), out = []; for (const s of pix) { if (!mark.has(s)) continue; const part = [s]; mark.delete(s); for (let k = 0; k < part.length; k++) { const i = part[k], x = i % w; for (const j of [x ? i - 1 : -1, x < w - 1 ? i + 1 : -1, i - w, i + w]) if (mark.has(j)) { mark.delete(j); part.push(j); } } out.push(part); } return out; };
+    const cells = new Map(); for (let i = 0; i < n; i++) if (zone[i] && !keyOf(i)) (cells.get(zone[i]) || cells.set(zone[i], []).get(zone[i])).push(i); for (const c of cells.values()) for (const p of split(c)) take(p);
+    const walk = (r, a, c) => { // everything a line meets on its way through region r
+      const t = a * Math.PI / 180, ux = Math.cos(t), uy = Math.sin(t), nx = -uy, ny = ux, L = w + h, out = { len: 0, edge: 0, key: 0, lock: 0, calm: 0, runs: 0, hug: 0, ends: [] }; let on = false, lastKey = false, was = null;
+      const bx = nx * c, by = ny * c; for (let s = -L; s <= L; s++) { const x = Math.floor(bx + ux * s), y = Math.floor(by + uy * s); if (x < 0 || y < 0 || x >= w || y >= h) { if (on) out.ends.push(was); on = false; continue; } const i = y * w + x; if (lab[i] === r.l) { if (!on) { if (!lastKey) out.runs++; out.ends.push([x, y]); } on = true; lastKey = false; out.len++; out.edge += R.edge[i]; if (calm[i]) out.calm++; if (D[i] < tMin * 0.8) out.hug++; if (Dl[i] < tMin * 0.78) out.lock++; was = [x, y]; } else { if (on) out.ends.push(was); on = false; if (keyOf(i)) { out.key++; lastKey = true; if (isLock(i)) out.lock++; } else if (zone[i]) lastKey = false; } } return out; };
+    const cut = (r, a, c) => { const t = a * Math.PI / 180, nx = -Math.sin(t), ny = Math.cos(t), A = [], B = []; for (const i of r.pix) { const x = i % w + 0.5, y = Math.floor(i / w) + 0.5; (x * nx + y * ny > c ? A : B).push(i); } if (!A.length || !B.length) return false; for (const e of walk(r, a, c).ends) joints.push(e); reg.delete(r.l); for (const p of [...split(A), ...split(B)]) take(p); lines.push([nx, ny, c * sx]); return true; };
+    for (const s of J.seams || []) { const t = s.a * Math.PI / 180, nx = -Math.sin(t), ny = Math.cos(t), c = (s.p[0] * nx + s.p[1] * ny) / sx, near = new Map(); // the lines the shapes stand on come first
+      const px = s.p[0] / sx, py = s.p[1] / sx; for (const r of reg.values()) { const k = walk(r, s.a, c); if (k.len > tMin * 1.5) near.set(r, Math.min(...k.ends.map(e => Math.hypot(e[0] - px, e[1] - py)))); }
+      for (const [r, d] of near) if (d < (s.reach || 1) / sx) cut(r, s.a, c); }
+    const goal = Math.max(2, q.goal); for (let turn = 0, stuck = new Set(); turn < goal * 4 && reg.size < goal; turn++) {
+      let r = null; for (const z of reg.values()) if (!stuck.has(z.l) && z.pix.length > avg * 0.45 && (!r || z.d > r.d)) r = z; if (!r) break;
+      const S = r.pix.filter((_, i) => i % Math.max(1, Math.floor(r.pix.length / 700)) === 0); let best = null, bs = -1e9;
+      for (const a of J.angles) { const t = a * Math.PI / 180, nx = -Math.sin(t), ny = Math.cos(t), V = S.map(i => { const x = i % w + 0.5, y = Math.floor(i / w) + 0.5; return [x * nx + y * ny, dens[i], x * ny - y * nx]; }).sort((x, y) => x[0] - y[0]); let W = 0; for (const v of V) W += v[1]; const cum = []; let z = 0; for (const v of V) cum.push(z += v[1]);
+        const span = (from, to) => { let lo = 1e9, hi = -1e9; for (let i = from; i < to; i++) { if (V[i][2] < lo) lo = V[i][2]; if (V[i][2] > hi) hi = V[i][2]; } return Math.max(1, hi - lo); }, each = r.pix.length / S.length;
+        for (let k = 0; k < 13; k++) { const f = 0.26 + 0.48 * (k + rand() * 0.6) / 13; let i = 0; while (i < V.length - 2 && cum[i] < W * f) i++; const c = V[i][0], K = walk(r, a, c); if (K.len < 4) continue;
+          const na = i + 1, nb = V.length - na, wa = span(0, na), wb = span(na, V.length), ta = na * each / wa, tb = nb * each / wb, thin = Math.max(0, tMin * 1.35 - Math.min(ta, tb)) / tMin, long = Math.max(0, Math.max(wa / ta, wb / tb) - 3.4); let crowd = 0; for (const e of K.ends) for (const p of joints) { const d = Math.hypot(e[0] - p[0], e[1] - p[1]); if (d < tMin * 0.75) crowd += 1 - d / (tMin * 0.75); }
+          const s = 0.9 * q.follow * Math.min(1.6, K.edge / K.len / em / 1.6) + (K.key > 3 ? 0.4 : 0) - Math.abs(f - 0.5) * 0.7 - thin * 5 - long * 0.9 - crowd * 0.8 - (K.runs > 1 ? 2.5 * (K.runs - 1) : 0) - Math.max(0, K.hug - tMin * 2.4) / rad * 1.5 - (K.lock ? 9 : 0) - K.calm / rad * 7 + rand() * 0.25; if (s > bs) { bs = s; best = [a, c]; } } }
+      if (!best || bs < -3.2 || !cut(r, best[0], best[1])) stuck.add(r.l);
+    }
+    return { lab, next, lines };
+  }
+
   // The finished cut. o: px (rgba at the crop shown on the puzzle), gw, gh, W, H (inches), poly (outline), N, seed,
   // follow, flow, vary (0 to 1), feel: 'soft' | 'facet' | 'classic', things: [{ mask, mode: 'whole' | 'around' | 'exact' }], woods, colors.
   function build(o) {
+    if (!o.japan) return build1(o); let best = null, bs = 1e9; // look the finished cut over and try again if anything is off
+    for (let t = 0; t < 5; t++) { const r = build1(t ? { ...o, seed: (o.seed | 0) + t * 7919 } : o), bad = crossings(r) * 50 + (r.stats.loose + r.stats.apart - 1 + r.broken) * 20 + (o.japan.lock && !r.held ? 3 : 0) + (r.pieces.length < o.N * 0.85 ? 1 : 0); if (bad < bs) { bs = bad; best = r; } if (!bad || (t > 1 && bad < 4)) break; } return best;
+  }
+  function crossings(r) {
+    const S = [], g = new Map(), G = 0.12; r.lines.forEach((l, k) => { for (let i = 1; i < l.length; i++) S.push([l[i - 1], l[i], k, i]); }); r.poly.forEach((p, i) => S.push([p, r.poly[(i + 1) % r.poly.length], -1, i])); const O = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]); let n = 0;
+    for (const s of S) { const seen = new Set(); for (let x = Math.floor(Math.min(s[0][0], s[1][0]) / G); x <= Math.floor(Math.max(s[0][0], s[1][0]) / G); x++) for (let y = Math.floor(Math.min(s[0][1], s[1][1]) / G); y <= Math.floor(Math.max(s[0][1], s[1][1]) / G); y++) { const k = x * 4099 + y, c = g.get(k) || g.set(k, []).get(k); for (const z of c) if (!seen.has(z)) { seen.add(z); if (O(s[0], s[1], z[0]) * O(s[0], s[1], z[1]) < -1e-14 && O(z[0], z[1], s[0]) * O(z[0], z[1], s[1]) < -1e-14) n++; } c.push(s); } } return n;
+  }
+  function build1(o) {
     const w = o.gw, h = o.gh, n = w * h, R = o.read || read(o.px, w, h), rand = rng(o.seed | 0), sx = o.W / w, sy = o.H / h, inside = new Uint8Array(n);
     const rect = o.poly.length === 4; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) inside[y * w + x] = rect || pip([(x + 0.5) * sx, (y + 0.5) * sy], o.poly) ? 1 : 0;
     let inA = 0; for (let i = 0; i < n; i++) inA += inside[i]; const N = Math.max(3, Math.min(300, o.N)), avg = inA / N, rad = Math.sqrt(avg), thin = Math.max(1.6, rad * 0.13);
@@ -134,6 +181,12 @@
     for (const t of o.things || []) if (t.mode === 'key') { nz++; let c = 0; for (let i = 0; i < n; i++) if (t.mask[i] && inside[i]) { zone[i] = nz; calm[i] = 1; c++; } if (c) { fixed.push(nz); keyZ.push(nz); if (t.ring) zRing.set(nz, t.ring); } }
     if (keyZ.length) for (let q = 0; q < wholes.length; q++) wholes[q] = wholes[q].filter(i => !keyZ.includes(zone[i])); for (let q = wholes.length - 1; q >= 0; q--) if (!wholes[q].length) wholes.splice(q, 1);
     { const { id, list } = comps(zone, w, h); for (let r = 0, left = 1; left && r < 300; r++) { left = 0; for (let i = 0; i < n; i++) if (zone[i] && id[i] >= 0 && list[id[i]].n < (keyZ.includes(list[id[i]].l) ? 12 : avg * 0.12)) { const x = i % w; let g = 0; for (const j of [x ? i - 1 : -1, x < w - 1 ? i + 1 : -1, i - w, i + w]) if (j >= 0 && j < n && zone[j] && id[j] !== id[i]) g = j + 1; if (g) { zone[i] = zone[g - 1]; id[i] = id[g - 1]; } else left++; } } for (let i = 0; i < n; i++) if (id[i] >= 0 && zone[i]) zone[i] = zone[i] * 1000 + id[i] % 1000; }
+    let lab, lines = null, lockLab = 0; if (o.japan) { // straight cuts on a few slopes instead of grown pieces
+      const kz = new Set(keyZ), keyOf = i => kz.has(Math.floor(zone[i] / 1000)), lockZone = o.japan.lock ? keyZ[(o.things || []).filter(t => t.mode === 'key').findIndex(t => t.lock)] || 0 : 0, L = lattice(R, o, { w, h, n, zone, calm, keyOf, avg, rand, inside, vary: k.vary, follow: o.follow == null ? 0.7 : o.follow, goal: N - keyZ.length, lockZone }); lab = L.lab; lines = L.lines; let label = L.next;
+      for (const z of keyZ) { const l = ++label; let c = 0; for (let i = 0; i < n; i++) if (Math.floor(zone[i] / 1000) === z) { lab[i] = l; c++; } if (!c) continue; pure.add(l); if (zRing.has(z)) ringOf.set(l, zRing.get(z)); if (z === lockZone) lockLab = l; }
+      for (const pix of wholes) { const c = new Map(); for (const i of pix) c.set(lab[i], (c.get(lab[i]) || 0) + 1); const b = [...c].filter(v => !pure.has(v[0])).sort((x, y) => y[1] - x[1])[0]; if (b) for (const i of pix) if (!pure.has(lab[i])) lab[i] = b[0]; }
+      lab = tidy(lab, w, h);
+    } else {
     // Seeds, shared out by area. Busy parts can take more.
     const cells = new Map(); for (let i = 0; i < n; i++) if (zone[i]) { const c = cells.get(zone[i]) || cells.set(zone[i], { pix: [], wt: 0, n: 0 }).get(zone[i]); if (!calm[i]) c.pix.push(i); c.wt += 1 + k.vary * 1.6 * R.busy[i]; }
     let label = 0; const src = []; const wl = wholes.map(pix => { const s = [++label, pix, zone[pix[0]], true]; src.push(s); return s; });
@@ -143,11 +196,12 @@
       const has = wl.filter(s => s[2] === z).length, want = Math.max(has ? 0 : 1, Math.round(free * c.wt / wt)), got = []; if (!c.pix.length) continue;
       for (let q = 0; q < want; q++) { let b = -1, bd = -1; for (let t = 0; t < 14; t++) { const i = c.pix[Math.floor(rand() * c.pix.length)], x = i % w, y = (i - x) / w; let d = 1e9; for (const [X, Y] of got) d = Math.min(d, Math.hypot(X - x, Y - y)); d *= 1 + k.vary * 0.6 * R.busy[i]; if (d > bd) { bd = d; b = i; } } got.push([b % w, (b - b % w) / w]); src.push([++label, [b], z, false]); }
     }
-    let lab; for (let it = 0; it < 5; it++) {
+    for (let it = 0; it < 5; it++) {
       lab = growAll(R, src, zone, k); if (it === 4) break;
       const cx = new Float64Array(label + 1), cy = new Float64Array(label + 1), cn = new Float64Array(label + 1); for (let i = 0; i < n; i++) if (lab[i]) { const l = lab[i], q = 1 + k.vary * R.busy[i]; cx[l] += (i % w) * q; cy[l] += Math.floor(i / w) * q; cn[l] += q; }
       const bd = new Float64Array(label + 1).fill(1e9), bi = new Int32Array(label + 1).fill(-1); for (let i = 0; i < n; i++) { const l = lab[i]; if (l && !calm[i]) { const d = Math.hypot(i % w - cx[l] / cn[l], Math.floor(i / w) - cy[l] / cn[l]) + R.edge[i] * 2; if (d < bd[l]) { bd[l] = d; bi[l] = i; } } }
       for (const s of src) if (!s[3] && bi[s[0]] >= 0) s[1] = [bi[s[0]]];
+    }
     }
     for (let i = 0; i < n; i++) if (!inside[i]) lab[i] = 0;
     lab = thicken(lab, zone, w, h, thin, pure); lab = tidy(thicken(lab, zone, w, h, thin * 0.8, pure), w, h);
@@ -156,12 +210,12 @@
       const to = new Map(); for (const [l, m] of sh) { const b = [...m].filter(q => !to.has(q[0]) && !pure.has(q[0])).sort((a, c) => c[1] - a[1])[0]; if (b && ![...to.values()].includes(l)) to.set(l, b[0]); } if (!to.size) break; for (let i = 0; i < n; i++) if (to.has(lab[i])) lab[i] = to.get(lab[i]); }
     tidy(lab, w, h);
     // A piece squeezed between key pieces can end up with nowhere for a knob. Join it to the neighbor it shares the most border with, and cut again.
-    let r = null; for (let t = 0; t < 6; t++) { r = finish(o, R, lab, calm, { rad, thin, avg, rand, wholes, pure, zone, cleanZ, ringOf }); const odd = r.odd.filter(l => !pure.has(l)); if (!odd.length) break; let moved = 0; for (const l of odd) { const m = new Map(); for (let i = 0; i < n; i++) if (lab[i] === l) { const x = i % w; for (const j of [x ? i - 1 : -1, x < w - 1 ? i + 1 : -1, i - w, i + w]) if (j >= 0 && j < n && lab[j] && lab[j] !== l && !pure.has(lab[j])) m.set(lab[j], (m.get(lab[j]) || 0) + 1); } const b = [...m].sort((x, y) => y[1] - x[1])[0]; if (b) { for (let i = 0; i < n; i++) if (lab[i] === l) lab[i] = b[0]; moved++; } } if (!moved) break; }
+    let r = null; for (let t = 0; t < 6; t++) { r = finish(o, R, lab, calm, { rad, thin, avg, rand, wholes, pure, zone, cleanZ, ringOf, lines, lockLab }); const odd = r.odd.filter(l => !pure.has(l)); if (!odd.length) break; let moved = 0; for (const l of odd) { const m = new Map(); for (let i = 0; i < n; i++) if (lab[i] === l) { const x = i % w; for (const j of [x ? i - 1 : -1, x < w - 1 ? i + 1 : -1, i - w, i + w]) if (j >= 0 && j < n && lab[j] && lab[j] !== l && !pure.has(lab[j])) m.set(lab[j], (m.get(lab[j]) || 0) + 1); } const b = [...m].sort((x, y) => y[1] - x[1])[0]; if (b) { for (let i = 0; i < n; i++) if (lab[i] === l) lab[i] = b[0]; moved++; } } if (!moved) break; }
     return r;
   }
 
   function finish(o, R, lab, calm, q) {
-    const w = o.gw, h = o.gh, sx = o.W / w, sy = o.H / h, u = q.rad * (sx + sy) / 2, feel = o.feel || 'soft', poly = o.poly, raw = trace(lab, w, h).filter(a => !(a.loop && (!a.l || !a.r) && a.pts.length < (w + h) * 0.7)); // a stray pixel of outside is not a hole
+    const w = o.gw, h = o.gh, sx = o.W / w, sy = o.H / h, u = q.rad * (sx + sy) / 2, feel = o.japan ? 'facet' : o.feel || 'soft', poly = o.poly, raw = trace(lab, w, h).filter(a => !(a.loop && (!a.l || !a.r) && a.pts.length < (w + h) * 0.7)); // a stray pixel of outside is not a hole
     // Work in inches. Points on the outline snap to the true outline.
     const cum = [0]; for (let i = 0; i < poly.length; i++) cum.push(cum[i] + dist(poly[i], poly[(i + 1) % poly.length])); const per = cum[poly.length], ccw = area(poly) > 0;
     const onto = p => { let bd = 1e9, bs = 0; for (let i = 0; i < poly.length; i++) { const a = poly[i], b = poly[(i + 1) % poly.length], x = b[0] - a[0], y = b[1] - a[1], L = x * x + y * y || 1e-12, t = Math.max(0, Math.min(1, ((p[0] - a[0]) * x + (p[1] - a[1]) * y) / L)), d = Math.hypot(p[0] - a[0] - t * x, p[1] - a[1] - t * y); if (d < bd) { bd = d; bs = cum[i] + t * Math.sqrt(L); } } return bs % per; };
@@ -179,8 +233,11 @@
     const sig = (feel === 'soft' ? 0.13 : feel === 'classic' ? 0.1 : 0.07) * q.rad, steps = Math.round(Math.min(160, 2 * sig * sig + 6));
     for (let t = 0; t < steps; t++) {
       for (const a of inner) { if ((a.pure || a.clean) && t >= 5) continue; const p = a.p, m = p.length; if (a.loop) { const c = p.slice(0, -1), L = c.length, z = c.map((v, i) => { const x = c[(i - 1 + L) % L], y = c[(i + 1) % L]; return [v[0] * 0.5 + (x[0] + y[0]) * 0.25, v[1] * 0.5 + (x[1] + y[1]) * 0.25]; }); a.p = [...z, z[0]]; continue; } let pv = p[0]; for (let i = 1; i < m - 1; i++) { const c = p[i], nx = p[i + 1], v = [c[0] * 0.5 + (pv[0] + nx[0]) * 0.25, c[1] * 0.5 + (pv[1] + nx[1]) * 0.25]; pv = c; p[i] = v; } }
-      if (t < steps * 0.6) for (const j of J.values()) { if (j.rim != null || j.hold || j.arcs.length < 3) continue; let x = 0, y = 0, c = 0; for (const [a, e] of j.arcs) { const v = a.p[e ? Math.max(0, a.p.length - 4) : Math.min(3, a.p.length - 1)]; x += v[0]; y += v[1]; c++; } j.p = [j.p[0] * 0.6 + 0.4 * x / c, j.p[1] * 0.6 + 0.4 * y / c]; for (const [a, e] of j.arcs) a.p[e ? a.p.length - 1 : 0] = j.p; }
+      if (!q.lines && t < steps * 0.6) for (const j of J.values()) { if (j.rim != null || j.hold || j.arcs.length < 3) continue; let x = 0, y = 0, c = 0; for (const [a, e] of j.arcs) { const v = a.p[e ? Math.max(0, a.p.length - 4) : Math.min(3, a.p.length - 1)]; x += v[0]; y += v[1]; c++; } j.p = [j.p[0] * 0.6 + 0.4 * x / c, j.p[1] * 0.6 + 0.4 * y / c]; for (const [a, e] of j.arcs) a.p[e ? a.p.length - 1 : 0] = j.p; }
     }
+    if (q.lines) for (const j of J.values()) { // put every meeting point exactly on its lines, so a line stays one line all the way across
+      const far = Math.max(sx, sy) * 1.7, on = q.lines.map(l => [l, Math.abs(j.p[0] * l[0] + j.p[1] * l[1] - l[2])]).filter(v => v[1] < far).sort((x, y) => x[1] - y[1]); if (!on.length) continue; const [a] = on[0], b = on.find(v => Math.abs(v[0][0] * a[1] - v[0][1] * a[0]) > 0.3); let p;
+      if (b && j.rim == null && !j.hold) { const c = b[0], d = a[0] * c[1] - a[1] * c[0]; p = [(a[2] * c[1] - a[1] * c[2]) / d, (a[0] * c[2] - a[2] * c[0]) / d]; } else { const d = a[2] - j.p[0] * a[0] - j.p[1] * a[1]; p = [j.p[0] + a[0] * d, j.p[1] + a[1] * d]; } if (dist(p, j.p) > far * 2.2) continue; if (j.rim != null) { j.rim = onto(p); p = rimAt(j.rim); } j.p = p; for (const [x, e] of j.arcs) x.p[e ? x.p.length - 1 : 0] = p; }
     // A key piece with a known outline uses that exact outline, not the pixel version. Where neighbors meet it, their corner slides onto it.
     const along = ring => { const c = [0]; for (let i = 0; i < ring.length; i++) c.push(c[i] + dist(ring[i], ring[(i + 1) % ring.length])); const P = c[ring.length], put = p => { let bd = 1e9, bs = 0; for (let i = 0; i < ring.length; i++) { const a = ring[i], b = ring[(i + 1) % ring.length], x = b[0] - a[0], y = b[1] - a[1], L = x * x + y * y || 1e-12, t = Math.max(0, Math.min(1, ((p[0] - a[0]) * x + (p[1] - a[1]) * y) / L)), d = Math.hypot(p[0] - a[0] - t * x, p[1] - a[1] - t * y); if (d < bd) { bd = d; bs = c[i] + t * Math.sqrt(L); } } return bs % P; }, get = s => { s = ((s % P) + P) % P; let i = 0; while (i < ring.length - 1 && c[i + 1] <= s) i++; const a = ring[i], b = ring[(i + 1) % ring.length], t = (s - c[i]) / (c[i + 1] - c[i] || 1); return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; }; return { P, put, get, run: (s0, s1) => { const L = ((s1 - s0) % P + P) % P; return [get(s0), ...c.slice(0, -1).map(v => ((v - s0) % P + P) % P).filter(v => v > 1e-6 && v < L - 1e-6).sort((x, y) => x - y).map(v => get(s0 + v)), get(s1)]; } }; };
     const exact = new Map(); for (const [l, ring] of q.ringOf) { const mine = inner.filter(a => a.l === l || a.r === l); if (!mine.length) continue; const R = along(ring), cw = area(ring) > 0; exact.set(l, mine); for (const a of mine) a.old = a.p;
@@ -205,7 +262,8 @@
     const size = new Map(); for (let i = 0; i < lab.length; i++) if (lab[i]) size.set(lab[i], (size.get(lab[i]) || 0) + sx * sy);
     const locks = new Map([...size.keys()].map(l => [l, 0])), par = new Map([...size.keys()].map(l => [l, l])), root = x => { while (par.get(x) !== x) { par.set(x, par.get(par.get(x))); x = par.get(x); } return x; };
     let neck = 9; const rand = q.rand, NECK = 0.6;
-    const shape = (r, lean) => { // in units along and out from the border
+    const shape = (r, lean, neckLong) => { // in units along and out from the border
+      if (o.japan) { const a = r * NECK; return neckLong ? { half: a, pts: [[-a, 0], [-a * 0.94, r * 0.95], [-r * 1.12, r * 1.2], [-r * 0.8, r * 2.15], [r * 0.8, r * 2.15], [r * 1.12, r * 1.2], [a * 0.94, r * 0.95], [a, 0]] } : { half: a, pts: [[-a, 0], [-r * 1.08, r * 1.5], [r * 1.08, r * 1.5], [a, 0]] }; } // the gooseneck and the dovetail
       const a = r * NECK, f = r * 0.34; if (feel === 'facet') { const H = r * 1.55, b = r * 1.02; return { half: a, pts: [[-a, 0], [-b + lean * r * 0.5, H * 0.96], [b + lean * r * 0.5, H], [a, 0]] }; }
       const c = f + Math.sqrt(r * r - a * a) * 0.98, pts = [], t0 = Math.atan2(f - c, -a), span = 2 * Math.PI - 2 * (t0 + Math.PI) - 2 * (Math.PI / 2 - (t0 + Math.PI)) * 2; for (let i = 0; i <= 4; i++) { const t = i / 4; pts.push([-(a + f) * (1 - t) * (1 - t) - 2 * a * t * (1 - t) - a * t * t, f * t * t]); }
       const s0 = Math.atan2(f - c, -a), s1 = Math.atan2(f - c, a), turn = ((s0 - s1) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI), m = 18; for (let i = 1; i < m; i++) { const t = s0 - turn * i / m; pts.push([Math.cos(t) * r, c + Math.sin(t) * r]); }
@@ -213,8 +271,8 @@
       return { half: a + f, pts: feel === 'soft' ? pts.map(([x, y]) => [x + lean * y * 0.5, y]) : pts };
     };
     // Try one key on arc a, centred s along it, on side sg. Everything it draws must stay clear of every other cut.
-    const tryKey = (a, s, r, sg, lean) => {
-      const c = a.cum, K = shape(r, lean), s0 = s - K.half, s1 = s + K.half, lead = r * 0.45; if (s0 < lead || s1 > c[c.length - 1] - lead) return false;
+    const tryKey = (a, s, r, sg, lean, neckLong) => {
+      const c = a.cum, K = shape(r, lean, neckLong), s0 = s - K.half, s1 = s + K.half, lead = r * 0.45; if (s0 < lead || s1 > c[c.length - 1] - lead) return false;
       if (a.keys.some(z => s0 < z[1] + r * 0.6 && s1 > z[0] - r * 0.6)) return false;
       const P = sampleAt(a.p, c, s0), Q = sampleAt(a.p, c, s1), d = dist(P, Q); if (d < K.half * 2 * 0.86) return false;
       const tx = (Q[0] - P[0]) / d, ty = (Q[1] - P[1]) / d, nx = -ty * sg, ny = tx * sg, mx = (P[0] + Q[0]) / 2, my = (P[1] + Q[1]) / 2, sc = d / (2 * K.half);
@@ -239,9 +297,13 @@
     fill(); for (const a of inner) { a.cum = [0]; for (let i = 1; i < a.p.length; i++) a.cum.push(a.cum[i - 1] + dist(a.p[i - 1], a.p[i])); a.L = a.cum[a.cum.length - 1]; a.keys = []; }
     const base = u * 0.125, attempt = (a, from, to, sizes, spots) => { const first = rand() < 0.5 ? 1 : -1, lean = (rand() - 0.5) * 1.3, floor = base * 0.42, cap = Math.min(base, 0.17 * Math.sqrt(Math.min(size.get(a.l), size.get(a.r))), a.L * 0.2); for (const z of sizes) if (cap * z >= floor) for (const f of spots) for (const sg of [first, -first]) for (const ln of [lean, 0]) if (tryKey(a, from + (to - from) * f, cap * z, sg, ln)) return true; return false; };
     for (const a of inner) if (a.pure) { const [k, o2] = pure.has(a.l) ? [a.l, a.r] : [a.r, a.l]; locks.set(k, 1); if (pure.has(o2)) locks.set(o2, 1); }
-    for (const a of inner.slice().sort((x, y) => y.L - x.L)) { if (a.pure || a.clean) continue; const m = Math.max(1, Math.round(a.L / (u * 1.15))); for (let i = 0; i < m; i++) attempt(a, a.L * i / m, a.L * (i + 1) / m, [1, 0.85, 0.7], [0.5, 0.4, 0.6, 0.3, 0.7, 0.22, 0.78]); }
+    if (o.japan) { // few joints, each in the middle of its border: enough to tie everything together, then a second one for any piece with only one
+      const L = q.lockLab, by = new Set(); if (L) for (const a of inner) { if (a.l === L) by.add(a.r); if (a.r === L) by.add(a.l); } q.by = by.size; const pair = by.size === 2 ? [...by] : null; if (pair && pair.every(l => !pure.has(l))) { par.set(root(pair[0]), root(pair[1])); q.held = pair; for (const l of pair) locks.set(l, locks.get(l) + 1); for (const a of inner) if (pair.includes(a.l) && pair.includes(a.r)) a.held = true; } // the last piece in holds these two
+      const mid = [0.5, 0.44, 0.56, 0.38, 0.62, 0.3, 0.7, 0.24, 0.76], put = a => { const first = size.get(a.l) > size.get(a.r) ? 1 : -1, cap = Math.min(base * 1.12, 0.17 * Math.sqrt(Math.min(size.get(a.l), size.get(a.r))), a.L * 0.2); for (const z of [1, 0.85, 0.7, 0.58]) if (cap * z >= base * 0.42) for (const f of mid) for (const sg of [first, -first]) { if (a.L > u * 1.05 && tryKey(a, a.L * f, cap * z * 0.9, sg, 0, true)) return true; if (tryKey(a, a.L * f, cap * z, sg, 0)) return true; } return false; };
+      const list = inner.filter(a => !a.pure && !a.clean && !a.held).sort((x, y) => y.L - x.L); for (const a of list) if (root(a.l) !== root(a.r)) put(a); for (const a of list) if (!a.keys.length && (locks.get(a.l) < 2 || locks.get(a.r) < 2)) put(a);
+    } else for (const a of inner.slice().sort((x, y) => y.L - x.L)) { if (a.pure || a.clean) continue; const m = Math.max(1, Math.round(a.L / (u * 1.15))); for (let i = 0; i < m; i++) attempt(a, a.L * i / m, a.L * (i + 1) / m, [1, 0.85, 0.7], [0.5, 0.4, 0.6, 0.3, 0.7, 0.22, 0.78]); }
     const FINE = Array.from({ length: 25 }, (_, i) => 0.5 + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 0.038);
-    for (const a of inner) if (!a.pure && !a.keys.length && (!locks.get(a.l) || !locks.get(a.r) || root(a.l) !== root(a.r))) attempt(a, 0, a.L, [1, 0.85, 0.7, 0.58, 0.48], FINE);
+    for (const a of inner) if (!a.pure && !a.held && !a.keys.length && (!locks.get(a.l) || !locks.get(a.r) || root(a.l) !== root(a.r))) attempt(a, 0, a.L, [1, 0.85, 0.7, 0.58, 0.48], FINE);
     const crowd = new Map(); for (const l of size.keys()) if (!pure.has(l)) { const k = root(l); (crowd.get(k) || crowd.set(k, []).get(k)).push(l); } const apart = crowd.size, main = [...crowd.values()].sort((x, y) => y.length - x.length)[0] || [], odd = [...crowd.values()].filter(c => c !== main).map(c => c.sort((x, y) => size.get(x) - size.get(y))[0]); for (const a of inner) if (a.pure) par.set(root(a.l), root(a.r));
     for (const a of inner) if (a.loop) { const isl = [...locks.keys()].find(l => (l === a.l || l === a.r) && arcs.filter(z => z.l === l || z.r === l).length === 1); if (isl && !locks.get(isl)) locks.set(isl, 1); }
     for (const a of inner) { if (!a.keys.length) { a.f = a.p; continue; } const c = a.cum, ks = a.keys.sort((x, y) => x[0] - y[0]), out = []; let i = 0; for (const [s0, s1, pts] of ks) { while (i < a.p.length && c[i] < s0 - 1e-9) out.push(a.p[i++]); out.push(...pts); while (i < a.p.length && c[i] <= s1 + 1e-9) i++; } while (i < a.p.length) out.push(a.p[i++]); a.f = out; }
@@ -261,7 +323,7 @@
     const woods = o.woods, used = woods.map(() => 0), wl = toLab(Uint8Array.from(woods.flatMap(c => [1, 3, 5].map(i => parseInt(c.color.slice(i, i + 2), 16)).concat(255))), woods.length, 1), byL = woods.map((_, i) => i).sort((a, b) => wl[0][a] - wl[0][b]), kc = o.colors | 0, allow = kc >= 1 && kc < woods.length ? Array.from({ length: kc }, (_, i) => byL[Math.round(i * (woods.length - 1) / Math.max(1, kc - 1))]) : byL;
     const Ls = pieces.map(p => p.lab[0]).sort((a, b) => a - b), at = z => Ls[Math.round((Ls.length - 1) * z)]; for (const p of pieces) { const rk = Ls.indexOf(p.lab[0]) / Math.max(1, Ls.length - 1), st = Math.min(1, Math.max(0, (p.lab[0] - at(0.04)) / (at(0.96) - at(0.04) || 1))), t = 0.55 * st + 0.45 * rk; let b = allow[0], bs = 1e9; allow.forEach((wi, i) => { const d = o.exact ? Math.hypot(wl[0][wi] - p.lab[0], wl[1][wi] - p.lab[1], wl[2][wi] - p.lab[2]) : Math.abs(t - (i + 0.5) / allow.length) * 1.0 + (allow.length > 2 ? 1.1 * Math.hypot(wl[1][wi] - p.lab[1], wl[2][wi] - p.lab[2]) : 0); if (d < bs) { bs = d; b = wi; } }); p.wood = b; used[b]++; }
     const sw = o.scrapW || 999; for (const p of pieces) p.tooWide = p.strip > sw + 0.01;
-    return { style: 'feel', photo: true, kind: 'photo', W: o.W, H: o.H, poly, pieces, woods, marks: [], focals: [], seeds: [], round: !!o.round, odd, lines: inner.map(a => a.f), broken: broken.length,
+    return { style: 'feel', photo: true, kind: 'photo', W: o.W, H: o.H, poly, pieces, woods, marks: [], focals: [], seeds: [], round: !!o.round, odd, lines: inner.map(a => a.f), broken: broken.length, joints: inner.reduce((t, a) => t + a.keys.length, 0), held: q.held ? 1 : 0, heldBy: q.by,
       stats: { neck: neck === 9 ? base * 2 * NECK : neck, whimsy: 0, count: pieces.length, tooWide: pieces.filter(p => p.tooWide).length, loose: pieces.filter(p => !p.locks).length, groups: new Set(pieces.map(p => p.group)).size, apart, crisp: exact.size, maxStrip: Math.max(...pieces.map(p => p.strip)), used } };
   }
 
@@ -294,6 +356,6 @@
     const inv = Uint8Array.from(out, v => v ? 0 : 1), hc = comps(inv, w, h), rim = new Set(); for (let x = 0; x < w; x++) { rim.add(hc.id[x]); rim.add(hc.id[n - 1 - x]); } for (let y = 0; y < h; y++) { rim.add(hc.id[y * w]); rim.add(hc.id[y * w + w - 1]); } for (let i = 0; i < n; i++) if (hc.id[i] >= 0 && !rim.has(hc.id[i]) && hc.list[hc.id[i]].n < n * 0.01) out[i] = 1;
     return out;
   }
-  const api = { read, blend, rings, build, snap, comps, blur };
+  const api = { slopes, read, blend, rings, build, snap, comps, blur };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.PhotoCut = api;
 })(typeof self !== 'undefined' ? self : this);

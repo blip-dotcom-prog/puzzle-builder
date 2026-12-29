@@ -282,6 +282,11 @@ summary{cursor:pointer;font:400 21px/1.2 var(--display);padding:8px 0}details>.s
 
 <!-- 2. Pieces -->
 <div class="panel p2">
+<section class="card" id="jointbox">
+  <h2>How it fits together</h2>
+  <div class="chips" id="joints"></div>
+  <p class="hint" id="jointnote"></p>
+</section>
 <section class="card" id="phcut" hidden>
   <h2>How it's cut</h2>
   <div class="chips" id="phfeel"></div>
@@ -394,17 +399,17 @@ summary{cursor:pointer;font:400 21px/1.2 var(--display);padding:8px 0}details>.s
 </div>
 </div>
 
-<script src="clip.js?v=20261228g"></script>
-<script src="feel.js?v=20261228g"></script>
-<script src="engine.js?v=20261228g"></script>
-<script src="photo.js?v=20261228g"></script>
-<script src="extras.js?v=20261228g"></script>
-<script src="locals.js?v=20261228g"></script>
-<script src="paper.js?v=20261228g"></script>
-<script src="prompts.js?v=20261228g"></script>
-<script src="lift.js?v=20261228g"></script>
-<script src="presets.js?v=20261228g"></script>
-<script src="photo-ui.js?v=20261228g"></script>
+<script src="clip.js?v=20261228h"></script>
+<script src="feel.js?v=20261228h"></script>
+<script src="engine.js?v=20261228h"></script>
+<script src="photo.js?v=20261228h"></script>
+<script src="extras.js?v=20261228h"></script>
+<script src="locals.js?v=20261228h"></script>
+<script src="paper.js?v=20261228h"></script>
+<script src="prompts.js?v=20261228h"></script>
+<script src="lift.js?v=20261228h"></script>
+<script src="presets.js?v=20261228h"></script>
+<script src="photo-ui.js?v=20261228h"></script>
 <script>
 const E = PuzzleEngine, F = FeelLanguage, KEY = 'scrap-puzzle-v1', $ = id => document.getElementById(id);
 const DEF = { subject: 'tree', style: 'picasso', n: 14, W: 9, seed: 7, scrapW: 3.5, kerf: 0.15, why: false, apart: false, frame: false, kept: [], ownWoods: [], locals: null, extras: [], ratio: 0, medium: 'paper', paper: '', v: 2, ink: 'jam', colors: 1, balance: 0.38, prof: false, shape: 'rect', hidden: '', show: 0.5, vol: 0.4, fit: 'scale', trad: '', root: null, mode: 'feel', from: { type: 'word', key: 'courage' }, base: F.WORDS.courage.d, push: {}, mine: [],
@@ -425,7 +430,7 @@ const look = k => ({ shape: E.SHAPES[k.shape] ? k.shape : 'rect', hidden: E.HIDD
 const cleanRatio = r => +r >= 0.25 && +r <= 4 ? +r : 0, cleanExtras = x => (Array.isArray(x) ? x : []).map(cleanExtra).filter(Boolean).slice(0, 8);
 const cleanKept = k => {
   const num = (v, d, lo, hi) => { v = Number(v); return isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d; };
-  const o = { id: String(k.id || rid()).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40) || rid(), synced: !!k.synced, seed: Math.round(num(k.seed, 7, 0, 1e6)), ...([0, 1, 2, 3, 4].includes(k.colors) ? { colors: k.colors, ink: k.ink === 'bare' || E.INKS[k.ink] ? k.ink : 'primary' } : {}), n: Math.round(num(k.n, 14, 5, 300)), W: num(k.W, 9, 2, 48), ratio: cleanRatio(k.ratio), extras: cleanExtras(k.extras), ...(k.locals && k.locals.on ? { locals: cleanLocals(k.locals) } : {}), ...look(k), fit: ['scale', 'more'].includes(k.fit) ? k.fit : 'fixed', vol: num(k.vol, 0, 0, 1) };
+  const o = { id: String(k.id || rid()).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40) || rid(), synced: !!k.synced, seed: Math.round(num(k.seed, 7, 0, 1e6)), ...([0, 1, 2, 3, 4].includes(k.colors) ? { colors: k.colors, ink: k.ink === 'bare' || E.INKS[k.ink] ? k.ink : 'primary' } : {}), n: Math.round(num(k.n, 14, 5, 300)), W: num(k.W, 9, 2, 48), ratio: cleanRatio(k.ratio), extras: cleanExtras(k.extras), ...(k.locals && k.locals.on ? { locals: cleanLocals(k.locals) } : {}), ...look(k), fit: ['scale', 'more'].includes(k.fit) ? k.fit : 'fixed', vol: num(k.vol, 0, 0, 1), ...(k.joint === 'japan' ? { joint: 'japan' } : {}) };
   if (k.mode === 'feel') return { ...o, mode: 'feel', from: cleanFrom(k.from), base: F.clean(k.base), root: F.clean(k.root || k.base), push: cleanPush(k.push) };
   if (E.SUBJECTS[k.subject] && k.subject !== 'test' && k.subject !== 'composed' && E.STYLES[k.style] && k.style !== 'feel') return { ...o, mode: 'pick', subject: k.subject, style: k.style };
   return null;
@@ -435,7 +440,7 @@ const AWAY = k => k === 'mountain' || (E.SUBJECTS[k] || {}).series === 'tellurid
 function norm(s) {
   const num = (v, d, lo, hi) => { v = Number(v); return isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d; };
   const woods = (Array.isArray(s.woods) ? s.woods : []).filter(w => w && /^#[0-9a-fA-F]{6}$/.test(w.color)).slice(0, 12).map(w => { const o = { name: String(w.name || 'Wood').slice(0, 30), color: w.color }; if (w.w > 0 && w.len > 0 && isFinite(w.w) && isFinite(w.len)) { o.w = +w.w; o.len = +w.len; } return o; });
-  return { medium: s.medium === 'wood' ? 'wood' : 'paper', paper: PAPERS.some(p => p[0] === s.paper) ? s.paper : '', locals: cleanLocals(s.locals), ownWoods: Array.isArray(s.ownWoods) ? s.ownWoods.filter(w => w && /^#[0-9a-fA-F]{6}$/.test(w.color)).slice(0, 12).map(w => ({ name: String(w.name || 'Color').slice(0, 30), color: w.color })) : [], extras: cleanExtras(s.extras), ratio: cleanRatio(s.ratio), subject: !AWAY(s.subject) && E.SUBJECTS[s.subject] && s.subject !== 'test' && s.subject !== 'composed' ? s.subject : 'tree', style: E.STYLES[s.style] && s.style !== 'feel' ? s.style : 'picasso',
+  return { joint: s.joint === 'japan' ? 'japan' : '', medium: s.medium === 'wood' ? 'wood' : 'paper', paper: PAPERS.some(p => p[0] === s.paper) ? s.paper : '', locals: cleanLocals(s.locals), ownWoods: Array.isArray(s.ownWoods) ? s.ownWoods.filter(w => w && /^#[0-9a-fA-F]{6}$/.test(w.color)).slice(0, 12).map(w => ({ name: String(w.name || 'Color').slice(0, 30), color: w.color })) : [], extras: cleanExtras(s.extras), ratio: cleanRatio(s.ratio), subject: !AWAY(s.subject) && E.SUBJECTS[s.subject] && s.subject !== 'test' && s.subject !== 'composed' ? s.subject : 'tree', style: E.STYLES[s.style] && s.style !== 'feel' ? s.style : 'picasso',
     n: Math.round(num(s.n, 14, 5, 300)), W: num(s.W, 9, 2, 48), seed: Math.round(num(s.seed, 7, 0, 1e6)), scrapW: num(s.scrapW, 3.5, 2, 3.5), kerf: num(s.kerf, 0.15, 0, 0.5),
     why: !!s.why, apart: !!s.apart, frame: !!s.frame, v: 2, ink: s.ink === 'bare' || E.INKS[s.ink] ? s.ink : 'jam', colors: s.v === 2 && [0, 1, 2, 3, 4].includes(+s.colors) ? +s.colors : 1, balance: num(s.balance, 0.38, 0.2, 0.8), prof: false,
     ...look(s), hidden: '', fit: ['scale', 'more', 'fixed'].includes(s.fit) ? s.fit : 'scale', vol: num(s.vol, 0.4, 0, 1),
@@ -451,7 +456,8 @@ const args = () => ({ subject: st.mode === 'feel' ? 'composed' : st.subject, sty
 const workName = k => { const w = F.WORKS.find(x => x.key === k); return w ? `${w.artist}, ${w.title}` : ''; };
 function fromName(f) { return f.type === 'word' ? F.WORDS[f.key].name : f.type === 'art' ? f.keys.map(k => F.WORKS.find(w => w.key === k).artist).join(' × ') : f.type === 'mine' ? f.word : f.type === 'keeps' ? 'My keeps' : 'Your picture'; }
 const slug = t => t.normalize('NFD').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase() || 'puzzle';
-const label = () => (localsOn() ? 'locals-' : '') + label0(), label0 = () => phSrc() && SERIES.some(c => c.id === pic.id) ? pic.id.slice(7) + '-' + st.W + 'in' : phSrc() ? 'photo-' + (photos.indexOf(pic) + 1) + '-' + slug(fromName(st.from)) + (st.shape === 'photo' ? '' : '-' + st.shape) + '-' + st.W + 'in' : st.mode === 'feel' ? slug(fromName(st.from)) + (st.trad ? '-' + st.trad : '') + (st.shape === 'rect' ? '' : '-' + st.shape) + '-' + st.W + 'in' : `${st.subject}-${st.style}`;
+const japanSay = () => 'Straight cuts on a few slopes from the picture, and only a few joints.' + (localsOn() && res && res.locals ? ' Three shapes stand on one line. ' + (res.held ? `The ${(res.locals.find(l => l.lock) || {}).name || 'last shape'} goes in last and holds the two pieces around it.` : 'Give it more room if you want one shape to go in last and lock it.') : ' Add shapes in Locals only and one of them goes in last to lock it.');
+const label = () => (st.joint === 'japan' && st.mode === 'feel' ? 'japanese-' : '') + (localsOn() ? 'locals-' : '') + label0(), label0 = () => phSrc() && SERIES.some(c => c.id === pic.id) ? pic.id.slice(7) + '-' + st.W + 'in' : phSrc() ? 'photo-' + (photos.indexOf(pic) + 1) + '-' + slug(fromName(st.from)) + (st.shape === 'photo' ? '' : '-' + st.shape) + '-' + st.W + 'in' : st.mode === 'feel' ? slug(fromName(st.from)) + (st.trad ? '-' + st.trad : '') + (st.shape === 'rect' ? '' : '-' + st.shape) + '-' + st.W + 'in' : `${st.subject}-${st.style}`;
 let queued = false;
 let later = 0;
 const drawSoon = () => { if (st.n > 70 || (st.fit === 'more' && st.W > 12)) { clearTimeout(later); later = setTimeout(draw, 130); return; } if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; draw(); }); };
@@ -496,6 +502,7 @@ function draw(now) {
   $('inknote').textContent = st.ink === 'bare' ? 'Just the wood and the cut lines.' : 'Printed on the board, then the puzzle is cut through it.';
   const printed = ph || st.ink !== 'bare';
   $('cutnote').textContent = board ? `Use a board at least ${inch(res.W + 0.5)} × ${inch(res.H + 0.5)} in. ` + (paperOn() ? 'Print the PDF at 100% and check the one-inch line with a ruler. Glue it down flat and let it dry fully. Line up the cut\'s edge with the four corner marks in your laser\'s camera, then cut. Use plain paper only. Vinyl stickers give off toxic gas under a laser.' : printed ? 'Print first at 100% size, line up the cut with your laser\'s camera, then cut. The print runs an eighth of an inch past the edge.' : 'Line up the cut with your laser\'s camera, then cut.') : 'The cut file holds every color, grouped. The build plan below has a file for each one.';
+  $('jointbox').hidden = st.mode !== 'feel'; for (const b of $('joints').children) b.setAttribute('aria-pressed', b.dataset.v === st.joint); $('jointnote').textContent = st.joint === 'japan' ? japanSay() : 'Knobs on almost every edge, and shapes spread all over.';
   paperUI();
   const flat = !board && hi - lo < 0.35;
   $('tonehint').hidden = !flat;
@@ -526,7 +533,7 @@ function keptRows() {
     const x = Object.assign(document.createElement('span'), { textContent: '×', title: 'Remove' });
     x.onclick = e => { e.stopPropagation(); st.kept = st.kept.filter(q => q.id !== k.id); store.drop('keeps', k); keptRows(); feelChips(); keep(); };
     b.append(x);
-    b.onclick = () => { st.src = 'art'; st.ratio = k.ratio; st.extras = cleanExtras(k.extras); st.locals = k.locals ? cleanLocals(k.locals) : { ...st.locals, on: false }; loRows(); Object.assign(st, k.mode === 'feel' ? { mode: 'feel', from: k.from, base: { ...k.base }, root: { ...k.root }, push: { ...k.push } } : { mode: 'pick', subject: k.subject, style: k.style }, { seed: k.seed, n: k.n, W: k.W, shape: k.shape, hidden: k.hidden, trad: k.trad, show: k.show, fit: k.fit, vol: k.vol, ...(k.colors == null ? {} : { colors: k.colors, ink: k.ink }), ...(k.shape === 'photo' ? { ar: k.ar } : {}) }); exRows(); feelChips(); draw(); };
+    b.onclick = () => { st.src = 'art'; st.ratio = k.ratio; st.extras = cleanExtras(k.extras); st.locals = k.locals ? cleanLocals(k.locals) : { ...st.locals, on: false }; loRows(); Object.assign(st, k.mode === 'feel' ? { mode: 'feel', from: k.from, base: { ...k.base }, root: { ...k.root }, push: { ...k.push } } : { mode: 'pick', subject: k.subject, style: k.style }, { seed: k.seed, n: k.n, W: k.W, shape: k.shape, hidden: k.hidden, trad: k.trad, show: k.show, fit: k.fit, vol: k.vol, joint: k.joint || '', ...(k.colors == null ? {} : { colors: k.colors, ink: k.ink }), ...(k.shape === 'photo' ? { ar: k.ar } : {}) }); exRows(); feelChips(); draw(); };
     return b;
   }));
 }
@@ -674,7 +681,7 @@ function init() {
     draw();
   };
   $('keepit').onclick = () => {
-    const k = cleanKept({ ...(st.mode === 'feel' ? { mode: 'feel', from: st.from, base: st.base, root: st.root, push: st.push } : { mode: 'pick', subject: st.subject, style: st.style }), seed: st.seed, n: st.n, W: st.W, shape: st.shape, ar: st.ar, hidden: st.hidden, trad: st.trad, show: st.show, fit: st.fit, vol: st.vol, colors: st.colors, ink: st.ink, ratio: st.ratio, extras: st.extras, locals: st.mode === 'feel' && st.locals.on ? st.locals : null });
+    const k = cleanKept({ ...(st.mode === 'feel' ? { mode: 'feel', from: st.from, base: st.base, root: st.root, push: st.push } : { mode: 'pick', subject: st.subject, style: st.style }), seed: st.seed, joint: st.joint, n: st.n, W: st.W, shape: st.shape, ar: st.ar, hidden: st.hidden, trad: st.trad, show: st.show, fit: st.fit, vol: st.vol, colors: st.colors, ink: st.ink, ratio: st.ratio, extras: st.extras, locals: st.mode === 'feel' && st.locals.on ? st.locals : null });
     const sig = q => JSON.stringify({ ...q, id: 0, synced: 0, at: 0 }); if (st.kept.some(q => sig(q) === sig(k))) return;
     st.kept.unshift(k); store.put('keeps', k); keptRows(); feelChips(); keep();
   };
@@ -708,6 +715,7 @@ function init() {
   $('save').onclick = () => { settle(); return st.colors === 1 ? saveSVG(`${label()}-cut.svg`, E.boardSVG(res)) : saveSVG(`${label()}-cut.svg`, E.cutSVG(res, { kerf: st.kerf / 25.4, lens: st.woods.map(w => w.len) })); };
   $('kerftest').onclick = () => saveSVG('kerf-test.svg', E.kerfTestSVG());
   for (const b of document.querySelectorAll('#steps4 button')) b.onclick = () => goStep(+b.dataset.go, true); $('next').onclick = () => goStep(step === 4 ? 3 : Math.min(3, step + 1), true); goStep(1);
+  for (const [v, t] of [['', 'Regular'], ['japan', 'Japanese']]) { const b = mkBtn('chip', t, () => { st.joint = v; draw(); }); b.dataset.v = v; $('joints').append(b); }
   buildSliders(); lookChips(); paperInit(); phInit(); prInit(); artLoad(); seriesInit(); feelChips(); woodRows(); keptRows(); draw();
   if (!(window.claude && window.claude.use)) dl = { save: async ({ filename, data }) => { const a = document.createElement('a'), u = URL.createObjectURL(data instanceof Blob ? data : new Blob([data], { type: 'image/svg+xml' })); a.href = u; a.download = filename; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); } };
   if (window.claude && window.claude.use) { window.claude.use('downloads').then(d => { dl = d; }).catch(() => {}); window.claude.use('db').then(db => { if (!db) return; store.db = db; store.watch('keeps', 'kept', cleanKept); store.watch('library', 'mine', cleanMine); }).catch(() => {}); }

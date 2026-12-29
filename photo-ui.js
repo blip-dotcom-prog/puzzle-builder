@@ -3,7 +3,7 @@
 let photos = [], pic = null, phLines = 'bold', phWood = false, phPaint = null, phCache = { key: '', res: null }, phTimer = 0;
 const PG = 360, FEELS = [['soft', 'Flowing'], ['facet', 'Angular'], ['classic', 'Classic jigsaw']];
 // phSrc: cut from a photo. artSrc: no photo, but a hidden image or key piece means the design goes through the same cutter. photoOn: the photo is printed on top.
-const phSrc = () => st.mode === 'feel' && st.src === 'photo' && !!pic, artSrc = () => st.mode === 'feel' && !phSrc() && (st.extras.length > 0 || localsOn()), photoOn = () => phSrc() && st.colors === 1;
+const phSrc = () => st.mode === 'feel' && st.src === 'photo' && !!pic, artSrc = () => st.mode === 'feel' && !phSrc() && (st.extras.length > 0 || localsOn() || st.joint === 'japan'), photoOn = () => phSrc() && st.colors === 1;
 let art = null; // the design as flat shapes with colors, when artSrc
 // What a feeling asks of the cuts: hard or soft lines, pieces that run together, one size or many.
 const feelCut = () => { const d = dials(); return { feel: d.curve < 0.3 ? 'facet' : d.curve < 0.5 ? 'classic' : 'soft', flow: Math.round((0.1 + 0.8 * d.agree) * 20) / 20, vary: Math.round((0.1 + 0.8 * d.scale) * 20) / 20 }; };
@@ -30,7 +30,7 @@ const phAspect = () => { const [w, h] = phDims(pic); st.ar = Math.round(Math.min
 // ---------- cutting ----------
 function phShape() { const s = E.SHAPES[useShape()], [bw, bh] = s.box, q = st.W / Math.max(bw, bh), pts = s.pts || [[0, 0], [bw, 0], [bw, bh], [0, bh]]; return { W: bw * q, H: bh * q, poly: pts.map(p => [p[0] * q, p[1] * q]) }; }
 const phCount = () => st.fit === 'more' && st.W > 9 ? Math.min(300, Math.round(st.n * (st.W / 9) ** 2)) : st.n;
-const phKey = () => JSON.stringify([phSrc() ? [pic.id, pic.rot, pic.z, pic.cx, pic.cy, pic.cut, pic.things.map(t => [t.id, t.mode, t.ver])] : [st.seed, st.ink], st.extras, localsOn() ? st.locals : 0, st.seed, dials(), st.trad, phCount(), st.W, st.ratio, st.shape, st.shape === 'photo' ? st.ar : 0, st.colors, st.colors === 1 ? 0 : st.woods.map(w => w.color)]);
+const phKey = () => JSON.stringify([phSrc() ? [pic.id, pic.rot, pic.z, pic.cx, pic.cy, pic.cut, pic.things.map(t => [t.id, t.mode, t.ver])] : [st.seed, st.ink], st.extras, localsOn() ? st.locals : 0, st.joint, st.seed, dials(), st.trad, phCount(), st.W, st.ratio, st.shape, st.shape === 'photo' ? st.ar : 0, st.colors, st.colors === 1 ? 0 : st.woods.map(w => w.color)]);
 // The feeling's big shapes, painted one flat color each.
 function paintPlan(plan, sh, gw, gh, color) { const c = document.createElement('canvas'); c.width = gw; c.height = gh; const g = c.getContext('2d', { willReadFrequently: true }); g.scale(gw / sh.W, gh / sh.H); plan.regions.forEach((r, i) => { g.fillStyle = g.strokeStyle = color(r, i); g.lineWidth = sh.W / gw; g.beginPath(); r.poly.forEach(p => g.lineTo(p[0], p[1])); g.closePath(); g.fill(); g.stroke(); }); return c; }
 const pxOf = c => c.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, c.width, c.height).data;
@@ -48,15 +48,17 @@ function phCut() {
     if (t.kind === 'piece') { const ring = t.ring.map(q => [a.x + q[0] * a.w, a.y + q[1] * a.h]), clear = ring.every(q => q[0] > 0.12 && q[1] > 0.12 && q[0] < sh.W - 0.12 && q[1] < sh.H - 0.12 && inPoly(q, sh.poly)); things.push(clear ? { mask: ringMask(ring, sh.W, sh.H, gw, gh), mode: 'key', ring } : { mask: g.mask, mode: 'key' }); continue; }
     if (t.mode === 'one' && t.parts && g.n > avg * 3) { for (const m of t.parts) { const e = onGrid(m); if (e.n) things.push({ mask: e.mask, mode: 'whole' }); } }
     else things.push({ mask: g.mask, mode: t.mode === 'around' ? 'around' : t.parts || g.n < avg * 0.7 ? 'whole' : 'exact' }); }
+  const japan = st.joint === 'japan' ? { angles: PhotoCut.slopes(read) } : null;
   let locals = null; if (localsOn()) { // keep off faces and off anything placed by hand
     const keep = things.filter(t => t.mode === 'whole' || t.mode === 'exact' || t.mode === 'key').map(t => t.mask), faces = photo ? pic.things.filter(t => t.kind === 'face' && t.mode !== 'off').map(t => onGrid(t.mask).mask) : [];
     { const near = PhotoCut.blur(Float32Array.from({ length: gw * gh }, (_, i) => faces.some(m => m[i]) || keep.some(m => m[i]) ? 1 : 0), gw, gh, gw / 70); keep.length = 0; keep.push(Uint8Array.from(near, v => v > 0.04 ? 1 : 0)); }
     const avoid = p => { const i = Math.floor(p[1] / sh.H * gh) * gw + Math.floor(p[0] / sh.W * gw); return keep.some(m => m[i]); };
-    locals = scatter(localSet(), sh, N, { share: st.locals.share, size: st.locals.size, pins: st.locals.pins, seed: (photo ? pic.cut.seed : st.seed) + 5, avoid, taken: st.extras.flatMap(e => exRings(e, sh.W, sh.H)) }); for (const l of locals) things.push({ mask: ringMask(l.ring, sh.W, sh.H, gw, gh), mode: 'key', ring: l.ring });
+    if (japan) { const J = arrange(localSet(), sh, N, { share: st.locals.share, size: st.locals.size, seed: (photo ? pic.cut.seed : st.seed) + 5, avoid, angles: japan.angles, taken: [...st.extras.flatMap(e => exRings(e, sh.W, sh.H)), ...things.filter(t => t.ring).map(t => t.ring)] }); Object.assign(japan, { seams: J.seams, focus: J.focus, lock: J.lock }); locals = J.list; for (const l of locals) things.push({ mask: ringMask(l.ring, sh.W, sh.H, gw, gh), mode: 'key', ring: l.ring, lock: l.lock }); }
+    else { locals = scatter(localSet(), sh, N, { share: st.locals.share, size: st.locals.size, pins: st.locals.pins, seed: (photo ? pic.cut.seed : st.seed) + 5, avoid, taken: st.extras.flatMap(e => exRings(e, sh.W, sh.H)) }); for (const l of locals) things.push({ mask: ringMask(l.ring, sh.W, sh.H, gw, gh), mode: 'key', ring: l.ring }); }
   }
   const c = photo ? pic.cut : { seed: st.seed + 1, ...feelCut() };
   things.sort((x, y) => (x.mode === 'whole') - (y.mode === 'whole'));
-  const make = N => PhotoCut.build({ read, gw, gh, ...sh, N, seed: c.seed, follow: photo ? 0.8 : 1, flow: c.flow, vary: c.vary, feel: c.feel, things, exact: !photo, round: !['rect', 'leaf', 'photo', 'square', 'tall'].includes(st.shape), woods: A.woods, scrapW: 999, colors: photo ? st.colors === 1 ? 0 : st.colors : 0 });
+  const make = N => PhotoCut.build({ read, gw, gh, ...sh, N, seed: c.seed, follow: photo ? 0.8 : 1, flow: c.flow, vary: c.vary, feel: c.feel, things, japan, exact: !photo, round: !['rect', 'leaf', 'photo', 'square', 'tall'].includes(st.shape), woods: A.woods, scrapW: 999, colors: photo ? st.colors === 1 ? 0 : st.colors : 0 });
   // Slivers get merged, so a small puzzle can come out short. Ask again for a few more and keep the closer one.
   let r = make(N); for (let ask = N, t = 0; t < (N <= 60 ? 2 : locals && N <= 160 ? 1 : 0) && Math.abs(r.pieces.length - N) > Math.max(1, N * 0.05); t++) { ask += N - r.pieces.length; const q = make(Math.max(4, ask)); if (Math.abs(q.pieces.length - N) < Math.abs(r.pieces.length - N)) r = q; } r.locals = locals; return r;
 }
@@ -114,7 +116,7 @@ function phOverlay() { // while swiping, everything but the thing goes dim
 }
 function phUI() {
   const on = photoOn(), src = phSrc(); $('mat').classList.toggle('crop', on || !!exMove); $('mat').classList.toggle('paint', !!phPaint); if (on) $('mat').tabIndex = 0; else $('mat').removeAttribute('tabindex');
-  document.body.classList.toggle('painting', !!phPaint); $('photocard').classList.toggle('empty', !photos.length); $('lopiece').hidden = !src || !!phPaint; $('loadd').hidden = src; $('loplain').textContent = src ? 'Part of the photo' : 'Just the cut'; $('phtools').hidden = !src || !!phPaint; $('phpaint').hidden = !phPaint; $('phcrop').hidden = !on; $('phcut').hidden = !src; $('linebox').hidden = !on; $('nophoto').hidden = !photos.length; $('nophoto').setAttribute('aria-pressed', !src);
+  document.body.classList.toggle('painting', !!phPaint); $('photocard').classList.toggle('empty', !photos.length); $('lopiece').hidden = !src || !!phPaint; $('loadd').hidden = src; $('loplain').textContent = src ? 'Part of the photo' : 'Just the cut'; $('phtools').hidden = !src || !!phPaint; $('phpaint').hidden = !phPaint; $('phcrop').hidden = !on; $('phcut').hidden = !src; $('phfeel').hidden = $('phflow').parentNode.hidden = $('phvary').parentNode.hidden = st.joint === 'japan'; $('linebox').hidden = !on; $('nophoto').hidden = !photos.length; $('nophoto').setAttribute('aria-pressed', !src);
   $('phnote').textContent = !photos.length ? 'Optional. The cuts follow what\'s in it and never cross a face. Photos stay on this device.' : phPaint ? '' : on ? 'Drag the photo on the mat to move it. Pinch to zoom.' : src ? 'Tap another photo to switch.' : 'Tap a photo to use it.'; $('phnote').hidden = !!phPaint;
   { const c = src && SERIES.find(q => q.id === pic.id); $('phcredit').hidden = !c; if (c) $('phcredit').replaceChildren(...creditLine(c)); }
   photos.forEach((p, i) => { const b = $('tray').children[i]; if (b) b.firstChild.setAttribute('aria-pressed', src && p === pic); });
